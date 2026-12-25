@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39;; connect-src &#39;self&#39;; worker-src &#39;self&#39;; manifest-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;self&#39;">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Organiza tus cuentas, presupuestos, metas y deudas. Tus datos se quedan en este dispositivo."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Organizador financiero</title>
+    <!--
+      Antes de que cargue la app: pinta el fondo del tema y aplica el tema
+      recordado (theme-init.js, archivo aparte porque la CSP no admite scripts
+      en línea), para que no haya destello al abrir.
+      La Content-Security-Policy la inserta vite.config.ts solo al compilar:
+      el servidor de desarrollo de Vite necesita scripts en línea.
+    -->
+    <style>html{color:#111312;background:#fff}@media (prefers-color-scheme:dark){html:not([data-theme=light]){color:#f1f3ee;background:#0c0d0c}}html[data-theme=dark]{color:#f1f3ee;background:#0c0d0c}</style>
+    <script src="./theme-init.js"></script>
+    <script type="module" crossorigin src="./assets/index-hf5DPMa4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BiHo6bgv.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <noscript>Esta aplicación necesita JavaScript para funcionar.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
