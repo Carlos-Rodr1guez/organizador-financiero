@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101614" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Organiza tus cuentas, presupuestos, metas y deudas. Tus datos se quedan en este dispositivo."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Organizador financiero</title>
+    <!--
+      Antes de que cargue la app: pinta el fondo del papel y aplica el tema
+      recordado (theme-init.js, archivo aparte porque la CSP no admite scripts
+      en línea), para que no haya destello al abrir.
+      La Content-Security-Policy la inserta vite.config.ts solo al compilar:
+      el servidor de desarrollo de Vite necesita scripts en línea.
+    -->
+    <style>
+      html {
+        background: #f4f1ea;
+        color: #1b1a17;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) {
+          background: #101614;
+          color: #e9e5d9;
+        }
+      }
+      html[data-theme='dark'] {
+        background: #101614;
+        color: #e9e5d9;
+      }
+    </style>
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <noscript>Esta aplicación necesita JavaScript para funcionar.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

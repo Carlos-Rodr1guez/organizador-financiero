@@ -1,0 +1,48 @@
+.ui-progress {
+  position: relative;
+  width: 100%;
+  height: 0.5rem;
+  background: var(--paper-sunken);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.ui-progress--sm {
+  height: 0.3125rem;
+}
+
+.ui-progress__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    background-color var(--dur-fast) ease;
+}
+
+.ui-progress--warning .ui-progress__fill {
+  background: var(--warning);
+}
+
+.ui-progress--exceeded {
+  border-color: var(--negative);
+}
+
+.ui-progress--exceeded .ui-progress__fill {
+  background: var(--negative);
+}
+
+.ui-progress--complete .ui-progress__fill {
+  background: var(--positive);
+}
+
+/* Marca del tope dentro de una barra excedida. */
+.ui-progress__limit {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--paper);
+}

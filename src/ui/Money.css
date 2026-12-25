@@ -1,0 +1,43 @@
+.ui-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.ui-money--neutral {
+  color: inherit;
+}
+
+.ui-money--muted {
+  color: var(--ink-muted);
+}
+
+.ui-money--positive {
+  color: var(--positive);
+}
+
+.ui-money--negative {
+  color: var(--negative);
+}
+
+.ui-money--strong {
+  font-weight: 500;
+}
+
+.ui-money--sm {
+  font-size: var(--text-sm);
+}
+
+.ui-money--md {
+  font-size: var(--text-base);
+}
+
+.ui-money--lg {
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.ui-money--xl {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}

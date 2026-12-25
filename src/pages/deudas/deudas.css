@@ -1,0 +1,130 @@
+/* Página de deudas. Solo tokens. */
+
+.deudas-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deudas-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--rule);
+}
+
+.deudas-item:first-child {
+  padding-top: var(--space-2);
+}
+
+.deudas-item--closed .deudas-item__name,
+.deudas-item--closed .deudas-facts {
+  color: var(--ink-faint);
+}
+
+.deudas-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.deudas-item__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.deudas-item__title > p {
+  margin: 0;
+}
+
+.deudas-item__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.deudas-item__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Cifras clave: columnas separadas por reglas finas, sin cajas. */
+.deudas-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.deudas-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.deudas-fact > dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.deudas-fact__note {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+@media (min-width: 640px) {
+  .deudas-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1100px) {
+  .deudas-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .deudas-fact {
+    border-bottom: 0;
+  }
+}
+
+.deudas-months {
+  max-width: 22rem;
+}
+
+.deudas-initial {
+  padding-top: var(--space-4);
+}
+
+.deudas-chevron {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.deudas-chevron--open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deudas-chevron {
+    transition: none;
+  }
+}

@@ -1,0 +1,309 @@
+/* ── Ledger ── */
+.ui-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+
+.ui-ledger__row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ui-ledger__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-1);
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.ui-ledger--dense .ui-ledger__main {
+  min-height: var(--control-h);
+  padding-block: var(--space-1);
+}
+
+.ui-ledger__main--interactive {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .ui-ledger__main--interactive:hover {
+    background: var(--paper-sunken);
+    color: inherit;
+  }
+}
+
+.ui-ledger__main--interactive:focus-visible {
+  outline-offset: -2px;
+}
+
+.ui-ledger__row--selected {
+  background: var(--accent-soft);
+}
+
+.ui-ledger__row--muted .ui-ledger__main {
+  color: var(--ink-faint);
+}
+
+.ui-ledger__leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  color: var(--ink-muted);
+}
+
+.ui-ledger__leading > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.5;
+}
+
+.ui-ledger__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-ledger__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.ui-ledger__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.ui-ledger__row--muted .ui-ledger__meta {
+  color: var(--ink-faint);
+}
+
+.ui-ledger__figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  max-width: 55%;
+  text-align: end;
+}
+
+.ui-ledger__amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.ui-ledger__amount-meta {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.ui-ledger__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* Grupo */
+.ui-ledger-group + .ui-ledger-group {
+  margin-top: var(--space-6);
+}
+
+.ui-ledger-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+.ui-ledger-group__head + .ui-ledger {
+  border-top: 0;
+}
+
+.ui-ledger-group__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ui-ledger-group__aside {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Total */
+/* En pantallas estrechas la cifra baja a su propia línea en vez de desbordar
+   la página (un total «S/ 1,728.35 de S/ 6,000.00» no cabe a 360px junto a su rótulo). */
+.ui-ledger-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-1);
+}
+
+.ui-ledger + .ui-ledger-total {
+  margin-top: -1px;
+}
+
+.ui-ledger-total--final {
+  border-top: 3px double var(--rule-ink);
+}
+
+.ui-ledger-total--subtotal {
+  border-top: 1px solid var(--rule-ink);
+}
+
+.ui-ledger-total__label {
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* Cada importe (`Money`) es indivisible por sí mismo; una cifra compuesta
+   («gastado de presupuestado») puede partirse entre importes. */
+.ui-ledger-total__amount {
+  min-width: 0;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* ── Table ── */
+.ui-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.ui-table {
+  width: 100%;
+  font-size: var(--text-base);
+}
+
+.ui-table__caption {
+  padding-bottom: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  font-weight: 560;
+  text-align: start;
+}
+
+.ui-table th,
+.ui-table td {
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.ui-table th:first-child,
+.ui-table td:first-child {
+  padding-inline-start: var(--space-1);
+}
+
+.ui-table th:last-child,
+.ui-table td:last-child {
+  padding-inline-end: var(--space-1);
+}
+
+.ui-table--dense th,
+.ui-table--dense td {
+  padding-block: var(--space-2);
+}
+
+.ui-table thead th {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule-ink);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.ui-table tbody th {
+  font-weight: 500;
+}
+
+.ui-table tfoot td {
+  border-top: 3px double var(--rule-ink);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.ui-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ui-table:not(:has(tfoot)) tbody tr:last-child > * {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ui-table .ui-table__cell--numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ui-table thead .ui-table__cell--numeric {
+  font-family: var(--font-sans);
+}
+
+.ui-table .ui-table__cell--end {
+  text-align: end;
+}
+
+.ui-table__row--interactive {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .ui-table__row--interactive:hover {
+    background: var(--paper-sunken);
+  }
+}
+
+.ui-table__row--interactive:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 639.98px) {
+  .ui-table .ui-table__cell--hide-mobile {
+    display: none;
+  }
+}

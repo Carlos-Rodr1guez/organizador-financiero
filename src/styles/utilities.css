@@ -1,0 +1,330 @@
+/*
+ * Clases utilitarias de composición. Pocas y con nombre de intención.
+ * Documentadas en docs/DISENO.md.
+ */
+
+/* ── Página ── */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+
+.page--narrow {
+  max-width: 44rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Cabecera de sección: título a la izquierda, acción a la derecha, regla de tinta debajo. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+.section-head > :first-child {
+  min-width: 0;
+}
+
+/* ── Composición ── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stack--tight {
+  gap: var(--space-2);
+}
+
+.stack--loose {
+  gap: var(--space-8);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cluster--end {
+  justify-content: flex-end;
+}
+
+.cluster--between {
+  justify-content: space-between;
+}
+
+.split {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.split > * {
+  min-width: 0;
+}
+
+/* Variante para filas «cifra + dato corto» (pendiente + % pagado): si no caben
+   en una línea, el dato corto baja entero en lugar de desbordar la página. */
+.split--wrap {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+.split--wrap > :last-child {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Columnas que se apilan en móvil. */
+.cols-2,
+.cols-3,
+.cols-main-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+@media (min-width: 720px) {
+  .cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .cols-main-aside {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+}
+
+/* Campos de formulario en dos columnas desde 520px. */
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 520px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-grid > .span-2 {
+    grid-column: span 2;
+  }
+}
+
+/* Panel: superficie elevada delimitada por regla, sin sombra. Úsalo con moderación. */
+.panel {
+  padding: var(--space-5);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+
+/* Aviso en línea (p. ej. «falta el tipo de cambio de USD»). */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warning);
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+}
+
+.notice > svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--warning);
+}
+
+.notice--negative {
+  border-color: var(--negative);
+  background: var(--negative-soft);
+}
+
+.notice--negative > svg {
+  color: var(--negative);
+}
+
+.notice--info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.notice--info > svg {
+  color: var(--accent);
+}
+
+/* ── Reglas ── */
+.rule-top {
+  border-top: 1px solid var(--rule);
+}
+
+.rule-bottom {
+  border-bottom: 1px solid var(--rule);
+}
+
+.rule-ink-top {
+  border-top: 1px solid var(--rule-ink);
+}
+
+/* Doble regla contable: total final. */
+.rule-double-top {
+  border-top: 3px double var(--rule-ink);
+}
+
+/* ── Tipografía ── */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'zero' 0;
+  white-space: nowrap;
+}
+
+.num-end {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  text-align: end;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+/* Etiqueta en versalitas (rótulos de columna, antetítulos). */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.text-sm {
+  font-size: var(--text-sm);
+}
+
+.text-xs {
+  font-size: var(--text-xs);
+}
+
+.text-md {
+  font-size: var(--text-md);
+}
+
+.text-lg {
+  font-size: var(--text-lg);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.faint {
+  color: var(--ink-faint);
+}
+
+.text-positive {
+  color: var(--positive);
+}
+
+.text-negative {
+  color: var(--negative);
+}
+
+.text-warning {
+  color: var(--warning);
+}
+
+.text-end {
+  text-align: end;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Color de usuario (cuenta, categoría) como trazo legible en el tema activo.
+   Uso: style={{ '--swatch': color }} + className="swatch-ink" o "swatch-dot". */
+.swatch-ink {
+  color: color-mix(in oklab, var(--ink) var(--swatch-lift), var(--swatch, var(--ink-muted)));
+}
+
+.swatch-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ink) var(--swatch-lift), var(--swatch, var(--ink-muted)));
+}
+
+/* ── Accesibilidad ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Solo móvil / solo escritorio (corte del armazón: 900px). */
+@media (min-width: 900px) {
+  .only-mobile {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .only-desktop {
+    display: none !important;
+  }
+}
+
+/* En pantallas táctiles el enlace de la cabecera de sección («Ver todos»…)
+   alcanza el objetivo de 44px. */
+@media (pointer: coarse) {
+  .section-head > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+}

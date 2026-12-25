@@ -1,0 +1,91 @@
+/* Página de presupuestos. Solo tokens. */
+
+.presupuestos-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presupuestos-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rule);
+}
+
+.presupuestos-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-3) var(--space-1);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .presupuestos-row__main:hover {
+    background: var(--paper-sunken);
+    color: inherit;
+  }
+}
+
+.presupuestos-row__main:focus-visible {
+  outline-offset: -2px;
+}
+
+.presupuestos-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.presupuestos-row__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 500;
+}
+
+.presupuestos-row__name > svg {
+  flex: none;
+}
+
+.presupuestos-row__figures {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  text-align: end;
+}
+
+.presupuestos-row__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.presupuestos-row__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* Barra con la marca del ritmo esperado (día del mes). */
+.presupuestos-bar {
+  position: relative;
+  padding-block: var(--space-1);
+}
+
+.presupuestos-bar__pace {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--rule-ink);
+  pointer-events: none;
+}

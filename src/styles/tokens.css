@@ -1,0 +1,206 @@
+/*
+ * Tokens de diseño — «Libro mayor contemporáneo».
+ *
+ * Papel cálido y tinta casi negra en claro; pizarra verde-negra en oscuro.
+ * Un único acento (verde botella), teja para lo negativo y ocre para avisos.
+ * Todo componente lee SOLO estos tokens: nunca colores literales.
+ *
+ * Tema: claro por defecto; oscuro si el sistema lo pide (salvo
+ * `data-theme="light"`) o si `data-theme="dark"`. El armazón fija `data-theme`
+ * según los ajustes. Los dos bloques oscuros deben mantenerse idénticos.
+ *
+ * Contrastes comprobados (WCAG): texto ≥ 4.5:1 sobre papel/elevado/hundido;
+ * paleta de gráficos ≥ 3:1 sobre papel y elevado en ambos temas.
+ */
+:root {
+  color-scheme: light;
+
+  /* ── Superficies ── */
+  --paper: #f4f1ea;
+  --paper-raised: #fbf9f4;
+  --paper-sunken: #eae5d9;
+  --overlay: rgb(27 26 23 / 0.42);
+
+  /* ── Tinta ── */
+  --ink: #1b1a17;
+  --ink-muted: #55514a;
+  --ink-faint: #6b665a;
+  --ink-disabled: #a39d8f;
+
+  /* ── Reglas (líneas de libro) ── */
+  --rule: #d6cfc0;
+  --rule-strong: #8f887a;
+  --rule-ink: #1b1a17;
+
+  /* ── Acento y semánticos ── */
+  --accent: #1f4d3a;
+  --accent-hover: #173a2c;
+  --accent-soft: #dde6dc;
+  --on-accent: #f4f1ea;
+  --positive: #1f6b4a;
+  --positive-soft: #dde6dc;
+  --negative: #a63d2a;
+  --negative-hover: #8a3222;
+  --negative-soft: #f3ddd4;
+  --on-negative: #fbf9f4;
+  --warning: #855c00;
+  --warning-soft: #f1e4c0;
+  --focus: #1f4d3a;
+
+  /* ── Paleta categórica para gráficos (orden fijo) ── */
+  --chart-1: #1f4d3a;
+  --chart-2: #a63d2a;
+  --chart-3: #a8730f;
+  --chart-4: #2f5f8a;
+  --chart-5: #7a4a82;
+  --chart-6: #23787a;
+  --chart-7: #8a5a44;
+  --chart-8: #5a6675;
+  --chart-grid: #ddd6c8;
+
+  /* Cuánta tinta se mezcla con un color de usuario (cuenta/categoría) para
+     que se lea como trazo sobre la superficie del tema. */
+  --swatch-lift: 20%;
+
+  /* ── Tipografía ── */
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --text-2xs: 0.6875rem; /* 11 — etiquetas en versalitas */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-base: 0.9375rem; /* 15 — cuerpo */
+  --text-md: 1.0625rem; /* 17 */
+  --text-lg: 1.25rem; /* 20 */
+  --text-xl: 1.5rem; /* 24 */
+  --text-2xl: 1.875rem; /* 30 */
+  --text-3xl: 2.375rem; /* 38 */
+  --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --tracking-caps: 0.08em;
+
+  /* ── Espaciado (base 4px) ── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ── Forma ── */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --control-h: 2.75rem; /* 44px: objetivo táctil mínimo */
+  --control-h-sm: 2.25rem;
+  --sidebar-w: 15rem;
+  --bottom-nav-h: 3.75rem;
+  --content-max: 68rem;
+
+  /* Sombra: solo para capas que flotan de verdad (menús, diálogos, avisos). */
+  --shadow-pop: 0 1px 0 rgb(27 26 23 / 0.04), 0 8px 24px -8px rgb(27 26 23 / 0.28);
+
+  /* ── Movimiento ── */
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 220ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ── Capas ── */
+  --z-nav: 20;
+  --z-fab: 25;
+  --z-popover: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #101614;
+    --paper-raised: #18201d;
+    --paper-sunken: #0a0f0d;
+    --overlay: rgb(3 6 5 / 0.66);
+    --ink: #e9e5d9;
+    --ink-muted: #b3b5aa;
+    --ink-faint: #8e9389;
+    --ink-disabled: #5f6660;
+    --rule: #2a3631;
+    --rule-strong: #5d6a63;
+    --rule-ink: #e9e5d9;
+    --accent: #7cc7a0;
+    --accent-hover: #97d6b4;
+    --accent-soft: #1a2b24;
+    --on-accent: #0c1411;
+    --positive: #7cc7a0;
+    --positive-soft: #1a2b24;
+    --negative: #ec9580;
+    --negative-hover: #f3ab99;
+    --negative-soft: #33201b;
+    --on-negative: #0c1411;
+    --warning: #dcb55c;
+    --warning-soft: #2e2714;
+    --focus: #7cc7a0;
+    --chart-1: #7cc7a0;
+    --chart-2: #ec9580;
+    --chart-3: #dcb55c;
+    --chart-4: #82b4e0;
+    --chart-5: #c9a0d2;
+    --chart-6: #6ccac5;
+    --chart-7: #cfa188;
+    --chart-8: #a9b4c0;
+    --chart-grid: #222d28;
+    --swatch-lift: 40%;
+    --shadow-pop: 0 0 0 1px rgb(233 229 217 / 0.06), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #101614;
+  --paper-raised: #18201d;
+  --paper-sunken: #0a0f0d;
+  --overlay: rgb(3 6 5 / 0.66);
+  --ink: #e9e5d9;
+  --ink-muted: #b3b5aa;
+  --ink-faint: #8e9389;
+  --ink-disabled: #5f6660;
+  --rule: #2a3631;
+  --rule-strong: #5d6a63;
+  --rule-ink: #e9e5d9;
+  --accent: #7cc7a0;
+  --accent-hover: #97d6b4;
+  --accent-soft: #1a2b24;
+  --on-accent: #0c1411;
+  --positive: #7cc7a0;
+  --positive-soft: #1a2b24;
+  --negative: #ec9580;
+  --negative-hover: #f3ab99;
+  --negative-soft: #33201b;
+  --on-negative: #0c1411;
+  --warning: #dcb55c;
+  --warning-soft: #2e2714;
+  --focus: #7cc7a0;
+  --chart-1: #7cc7a0;
+  --chart-2: #ec9580;
+  --chart-3: #dcb55c;
+  --chart-4: #82b4e0;
+  --chart-5: #c9a0d2;
+  --chart-6: #6ccac5;
+  --chart-7: #cfa188;
+  --chart-8: #a9b4c0;
+  --chart-grid: #222d28;
+  --swatch-lift: 40%;
+  --shadow-pop: 0 0 0 1px rgb(233 229 217 / 0.06), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+}

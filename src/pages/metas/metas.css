@@ -1,0 +1,116 @@
+/* Página de metas. Solo tokens. */
+
+.metas-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metas-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--rule);
+}
+
+.metas-item:first-child {
+  padding-top: var(--space-2);
+}
+
+.metas-item--archived .metas-item__name,
+.metas-item--archived .metas-facts {
+  color: var(--ink-faint);
+}
+
+.metas-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.metas-item__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.metas-item__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Cifras clave: columnas separadas por reglas finas, sin cajas. */
+.metas-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.metas-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.metas-fact > dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.metas-fact__note {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+@media (min-width: 640px) {
+  .metas-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1100px) {
+  .metas-facts {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .metas-fact {
+    border-bottom: 0;
+  }
+}
+
+.metas-chevron {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.metas-chevron--open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metas-chevron {
+    transition: none;
+  }
+}
+
+.metas-transfer {
+  padding-top: var(--space-4);
+}

@@ -1,0 +1,116 @@
+.ui-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+}
+
+.ui-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+
+.ui-sheet:focus-visible {
+  outline: none;
+}
+
+.ui-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+.ui-sheet__title {
+  min-width: 0;
+  font-size: var(--text-lg);
+}
+
+.ui-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-sheet__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex: none;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+/* ── Desde abajo ── */
+.ui-sheet-layer--bottom,
+.ui-sheet-layer--auto {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ui-sheet-layer--bottom .ui-sheet,
+.ui-sheet-layer--auto .ui-sheet {
+  width: 100%;
+  max-width: 40rem;
+  max-height: min(88dvh, 44rem);
+  border-top: 1px solid var(--rule-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: ui-sheet-up var(--dur-slow) var(--ease-drawer);
+}
+
+@keyframes ui-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ── Lateral derecho ── */
+.ui-sheet-layer--right {
+  justify-content: flex-end;
+}
+
+.ui-sheet-layer--right .ui-sheet {
+  width: min(100%, 26rem);
+  height: 100%;
+  border-left: 1px solid var(--rule-strong);
+  animation: ui-sheet-side var(--dur-slow) var(--ease-drawer);
+}
+
+@media (min-width: 900px) {
+  .ui-sheet-layer--auto {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .ui-sheet-layer--auto .ui-sheet {
+    width: min(100%, 26rem);
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border-top: 0;
+    border-left: 1px solid var(--rule-strong);
+    border-radius: 0;
+    padding-bottom: 0;
+    animation: ui-sheet-side var(--dur-slow) var(--ease-drawer);
+  }
+}
+
+@keyframes ui-sheet-side {
+  from {
+    transform: translateX(100%);
+  }
+}

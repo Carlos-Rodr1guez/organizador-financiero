@@ -1,0 +1,190 @@
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ui-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ui-field__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ui-field__required {
+  color: var(--negative);
+}
+
+.ui-field__optional {
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.ui-field__aside {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.ui-field__hint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.ui-field__error {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--negative);
+}
+
+/* ── Control: caja con regla; el foco engrosa la regla inferior en acento ── */
+.ui-control {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--control-h);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .ui-control:hover:not([data-disabled]) {
+    border-color: var(--ink);
+  }
+}
+
+.ui-control:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.ui-control:has([aria-invalid='true']) {
+  border-color: var(--negative);
+}
+
+.ui-control:has([aria-invalid='true']):focus-within {
+  box-shadow: 0 0 0 1px var(--negative);
+}
+
+.ui-control[data-disabled] {
+  background: var(--paper-sunken);
+  border-color: var(--rule);
+  color: var(--ink-disabled);
+}
+
+.ui-control__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  /* 16px: evita el zoom automático de iOS al enfocar. */
+  font-size: 1rem;
+  line-height: 1.4;
+  appearance: none;
+}
+
+@media (min-width: 900px) {
+  .ui-control__input {
+    font-size: var(--text-base);
+  }
+}
+
+.ui-control__input:focus-visible {
+  outline: none;
+}
+
+.ui-control__input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.ui-control__input:disabled {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+  -webkit-text-fill-color: var(--ink-disabled);
+}
+
+.ui-control--numeric .ui-control__input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+}
+
+.ui-control__adornment {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding-inline: var(--space-3) 0;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.ui-control__input + .ui-control__adornment {
+  padding-inline: 0 var(--space-3);
+}
+
+.ui-control__adornment > svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.6;
+}
+
+/* Textarea */
+.ui-control__textarea {
+  padding-block: var(--space-3);
+  min-height: 5rem;
+  resize: vertical;
+}
+
+/* Select */
+.ui-control__select {
+  padding-inline-end: var(--space-10);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.ui-control__select option,
+.ui-control__select optgroup {
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.ui-control__chevron {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-3);
+  width: 1rem;
+  height: 1rem;
+  margin-block: auto;
+  color: var(--ink-muted);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+/* Fechas nativas: cifras tabulares y selector del color del tema. */
+.ui-control__input[type='date'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  min-height: calc(var(--control-h) - 2px);
+}
+
+.ui-control__input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+}

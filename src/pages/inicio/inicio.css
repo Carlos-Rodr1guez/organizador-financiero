@@ -1,0 +1,101 @@
+/* Página de inicio. Solo tokens. */
+
+.inicio-chart {
+  width: 100%;
+  height: 16rem;
+}
+
+@media (min-width: 720px) {
+  .inicio-chart {
+    height: 18rem;
+  }
+}
+
+.inicio-details > summary {
+  padding-block: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* ── Gasto por categoría: filas con una barra fina, como un libro con márgenes medidos ── */
+.inicio-bars {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+
+.inicio-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .inicio-bar:hover {
+    background: var(--paper-sunken);
+    color: inherit;
+  }
+}
+
+.inicio-bar:focus-visible {
+  outline-offset: -2px;
+}
+
+.inicio-bar__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.inicio-bar__name {
+  font-weight: 500;
+}
+
+.inicio-bar__track {
+  display: block;
+  height: 3px;
+  background: var(--paper-sunken);
+  overflow: hidden;
+}
+
+.inicio-bar__fill {
+  display: block;
+  height: 100%;
+  background: color-mix(in oklab, var(--ink) var(--swatch-lift), var(--swatch, var(--ink-muted)));
+  transform-origin: left center;
+}
+
+.inicio-total {
+  padding-top: var(--space-2);
+}
+
+/* ── Presupuestos y metas ── */
+.inicio-meters {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+
+.inicio-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 1px solid var(--rule);
+}
+
+.inicio-meter__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 500;
+}

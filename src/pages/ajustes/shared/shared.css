@@ -1,0 +1,19 @@
+/* Piezas compartidas entre Ajustes y la bienvenida (selector de archivo, restaurar copia). Solo tokens. */
+.ajustes-file {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ajustes-file__name {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.ajustes-break {
+  overflow-wrap: anywhere;
+}

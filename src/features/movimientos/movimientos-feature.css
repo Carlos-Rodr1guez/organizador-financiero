@@ -1,0 +1,120 @@
+/* Estilos propios del formulario de movimientos. Solo tokens. */
+
+/* ── Fichas (etiquetas, filtros rápidos) ── */
+.mov-tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mov-tags__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mov-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+@media (pointer: coarse) {
+  .mov-chip {
+    min-height: var(--control-h);
+  }
+}
+
+@media (hover: hover) {
+  .mov-chip:hover:not(:disabled) {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+}
+
+.mov-chip:disabled {
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.mov-chip--removable {
+  border-color: var(--rule-ink);
+  color: var(--ink);
+}
+
+.mov-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.mov-chip > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* ── Formulario ── */
+.mov-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.mov-form__amounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Bloque «Repetir»: sangrado con una regla, como una nota al margen del libro. */
+.mov-form__repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.mov-form__repeat-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--rule-strong);
+}
+
+.mov-form__every {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.mov-form__context {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* Borrado desde el propio formulario de edición: apartado del resto de campos. */
+.mov-form__danger {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.mov-form__delete.ui-button,
+.mov-form__delete.ui-button:hover:not(:disabled) {
+  color: var(--negative);
+}

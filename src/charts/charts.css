@@ -1,0 +1,179 @@
+/* Gráficos: marco, leyenda y tabla alternativa. Solo tokens. */
+
+.chart-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.chart-frame__plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Recharts pone foco en el lienzo al pulsar; el nombre accesible lo da el marco. */
+.chart-frame__plot .recharts-surface:focus,
+.chart-frame__plot .recharts-wrapper:focus {
+  outline: none;
+}
+
+.chart-frame__plot .recharts-surface:focus-visible,
+.chart-frame__plot .recharts-wrapper:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chart-frame__failed {
+  margin: 0;
+  padding: var(--space-4) 0;
+}
+
+.chart-frame__summary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-muted);
+}
+
+.chart-frame__data {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chart-frame__toggle {
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.chart-frame__table {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.chart-frame__table[data-open='false'] {
+  display: none;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-legend__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-xs);
+  background: currentColor;
+}
+
+.chart-legend__swatch[data-hatched] {
+  border: 1px solid currentColor;
+  background: repeating-linear-gradient(
+    45deg,
+    currentColor 0 1.5px,
+    transparent 1.5px 4px
+  );
+}
+
+.chart-legend__swatch[data-line] {
+  width: 1rem;
+  height: 2px;
+  border-radius: 0;
+}
+
+/* Tooltip propio: misma caja que el tema de gráficos, con filas alineadas. */
+.chart-tooltip {
+  min-width: 10rem;
+  max-width: 18rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.chart-tooltip__label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.chart-tooltip__rows {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.chart-tooltip__key {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-xs);
+  background: currentColor;
+}
+
+.chart-tooltip__name {
+  color: var(--ink-muted);
+}
+
+.chart-tooltip__value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media print {
+  .chart-frame {
+    break-inside: avoid;
+  }
+
+  .chart-frame__toggle {
+    display: none;
+  }
+
+  .chart-frame__table[data-open='false'] {
+    display: block;
+  }
+
+  /* El lienzo conserva el ancho de pantalla: se escala para caber en la hoja. */
+  .chart-frame__plot {
+    height: auto !important;
+  }
+
+  .chart-frame__plot .recharts-responsive-container,
+  .chart-frame__plot .recharts-wrapper {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .chart-frame__plot .recharts-surface {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .chart-frame__plot .recharts-tooltip-wrapper {
+    display: none;
+  }
+}

@@ -1,0 +1,163 @@
+.ui-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.ui-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  animation: ui-fade-in var(--dur) ease;
+}
+
+.ui-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(100%, 46rem);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: ui-dialog-in var(--dur) var(--ease-out);
+}
+
+.ui-dialog:focus-visible {
+  outline: none;
+}
+
+.ui-dialog--sm {
+  max-width: 26rem;
+}
+
+.ui-dialog--md {
+  max-width: 34rem;
+}
+
+.ui-dialog--lg {
+  max-width: 46rem;
+}
+
+.ui-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+.ui-dialog__title {
+  min-width: 0;
+  font-size: var(--text-lg);
+}
+
+.ui-dialog__form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ui-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-dialog__body:empty {
+  display: none;
+}
+
+.ui-dialog__description {
+  color: var(--ink-muted);
+}
+
+.ui-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex: none;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (max-width: 639.98px) {
+  /* Formularios: a pantalla completa. */
+  .ui-dialog-layer--fullscreen {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .ui-dialog-layer--fullscreen .ui-dialog {
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation-name: ui-dialog-in-full;
+  }
+
+  .ui-dialog-layer--fullscreen .ui-dialog__header {
+    padding-top: max(var(--space-2), env(safe-area-inset-top));
+    padding-left: max(var(--space-4), env(safe-area-inset-left));
+  }
+
+  .ui-dialog-layer--fullscreen .ui-dialog__body {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .ui-dialog-layer--fullscreen .ui-dialog__footer {
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .ui-dialog-layer--fullscreen .ui-dialog__footer > * {
+    flex: 1 1 0;
+  }
+
+  /* Confirmaciones: centradas, botones apilados a todo el ancho. */
+  .ui-dialog-layer--center .ui-dialog__footer {
+    flex-direction: column-reverse;
+  }
+
+  .ui-dialog-layer--center .ui-dialog__footer > * {
+    width: 100%;
+  }
+}
+
+@keyframes ui-dialog-in-full {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

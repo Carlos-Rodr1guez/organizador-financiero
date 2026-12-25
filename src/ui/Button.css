@@ -1,0 +1,172 @@
+.ui-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ui-button > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.6;
+}
+
+.ui-button__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-button--sm {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* En pantallas táctiles ningún botón queda por debajo del objetivo de 44px. */
+@media (pointer: coarse) {
+  .ui-button--sm {
+    min-height: var(--control-h);
+  }
+}
+
+.ui-button--full {
+  width: 100%;
+}
+
+/* Variantes */
+.ui-button--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ui-button--secondary {
+  border-color: var(--rule-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.ui-button--ghost {
+  background: transparent;
+  color: var(--ink);
+}
+
+.ui-button--danger {
+  background: var(--negative);
+  color: var(--on-negative);
+}
+
+@media (hover: hover) {
+  .ui-button--primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  .ui-button--secondary:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .ui-button--ghost:hover:not(:disabled) {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .ui-button--danger:hover:not(:disabled) {
+    background: var(--negative-hover);
+    color: var(--on-negative);
+  }
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+}
+
+.ui-button:disabled:not([data-loading], [aria-busy='true']) {
+  border-color: var(--rule);
+  background: var(--paper-sunken);
+  color: var(--ink-disabled);
+}
+
+.ui-button--ghost:disabled:not([data-loading], [aria-busy='true']) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ui-button:focus-visible {
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* Solo icono */
+.ui-icon-button {
+  width: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0;
+  color: var(--ink-muted);
+}
+
+.ui-icon-button.ui-button--primary {
+  color: var(--on-accent);
+}
+
+.ui-icon-button--sm {
+  width: var(--control-h-sm);
+  min-width: var(--control-h-sm);
+  min-height: var(--control-h-sm);
+}
+
+/* Área táctil de 44px aunque se vea de 36px. */
+.ui-icon-button--sm::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+/* Indicador de carga compartido */
+.ui-spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 600ms linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

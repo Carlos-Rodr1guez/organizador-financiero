@@ -1,0 +1,91 @@
+/* Página de movimientos. Solo tokens. */
+
+.movs-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.movs-toolbar__search {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 720px) {
+  .movs-toolbar {
+    grid-template-columns: minmax(12rem, 1fr) minmax(11rem, 14rem) auto auto;
+  }
+
+  .movs-toolbar__search {
+    grid-column: auto;
+  }
+}
+
+.movs-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-xs);
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.movs-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.movs-list__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  min-height: var(--control-h);
+}
+
+/* ── Panel de filtros ── */
+.movs-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.movs-filter-group:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.movs-filter-group > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.movs-chip-plain {
+  font-family: var(--font-sans);
+}
+
+.movs-filter-more > summary {
+  padding-block: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.movs-filter-more[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

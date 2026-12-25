@@ -1,0 +1,208 @@
+/* Página de reportes. Solo tokens; la estructura la dan las reglas del sistema. */
+
+.reportes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  width: 100%;
+}
+
+.reportes-filters > .ui-field {
+  flex: 1 1 11rem;
+  max-width: 16rem;
+}
+
+.reportes-filters__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 519.98px) {
+  .reportes-filters > .ui-field {
+    max-width: none;
+  }
+
+  .reportes-filters > .reportes-filters__period {
+    flex-basis: 100%;
+  }
+
+  .reportes-filters__buttons {
+    width: 100%;
+  }
+
+  .reportes-filters__buttons > * {
+    flex: 1 1 auto;
+  }
+}
+
+.reportes-checklist {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reportes-checklist > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.reportes-section__note {
+  max-width: 44rem;
+  margin: 0;
+}
+
+/* Gráfico y lista con los mismos datos, lado a lado en escritorio. */
+.reportes-split {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+  min-width: 0;
+}
+
+.reportes-split > * {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .reportes-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.reportes-category-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reportes-print-only {
+  display: none;
+}
+
+.reportes-print-context {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.reportes-print-context > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.reportes-print-context dt {
+  font-weight: 600;
+}
+
+.reportes-print-context dd {
+  margin: 0;
+}
+
+/* ── Impresión ──────────────────────────────────────────────────────────────
+   Solo afecta mientras la página de reportes está montada (`:has(.reportes)`).
+   Se oculta el armazón y los controles; quedan títulos, cifras, gráficos y
+   todas las tablas de datos (las plegadas se abren). */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  /* Papel blanco y tinta negra aunque la app esté en tema oscuro: son los
+     únicos colores literales, porque en papel no hay tema que consultar. */
+  :root:has(.reportes) {
+    color-scheme: light;
+    --paper: #fff;
+    --paper-raised: #fff;
+    --paper-sunken: #fff;
+    --ink: #000;
+    --ink-muted: #333;
+    --ink-faint: #555;
+    --rule: #bbb;
+    --rule-strong: #777;
+    --rule-ink: #000;
+    --accent: #1f4d3a;
+    --positive: #1f6b4a;
+    --negative: #a63d2a;
+    --warning: #855c00;
+    --accent-soft: #fff;
+    --positive-soft: #fff;
+    --negative-soft: #fff;
+    --warning-soft: #fff;
+  }
+
+  body:has(.reportes) {
+    background: #fff;
+  }
+
+  body:has(.reportes) :is(
+      .app-sidebar,
+      .app-topbar,
+      .app-bottom-nav,
+      .app-fab,
+      .app-notices,
+      .app-offline,
+      .app-skip,
+      .ui-toasts
+    ) {
+    display: none !important;
+  }
+
+  body:has(.reportes) :is(.app-shell, .app-column, .app-main) {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .reportes .reportes-no-print,
+  .reportes .reportes-filters,
+  .reportes .ui-page-header__toolbar {
+    display: none !important;
+  }
+
+  .reportes .reportes-print-only {
+    display: block;
+  }
+
+  .reportes .reportes-print-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
+  }
+
+  .reportes .section-head {
+    break-after: avoid;
+  }
+
+  .reportes .ui-stat-group,
+  .reportes .ui-ledger__row,
+  .reportes tr {
+    break-inside: avoid;
+  }
+
+  /* Las tablas anchas no se pueden desplazar en papel. */
+  .reportes .ui-table-wrap {
+    overflow: visible;
+  }
+
+  .reportes .ui-table__cell--hide-mobile {
+    display: table-cell;
+  }
+
+  .reportes col.ui-table__cell--hide-mobile {
+    display: table-column;
+  }
+
+  .reportes a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

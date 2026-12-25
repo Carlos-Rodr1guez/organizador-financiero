@@ -1,0 +1,253 @@
+/*
+ * Ajustes. Cada sección es un asiento del libro: el título va en el margen
+ * (columna izquierda en escritorio) y el contenido a la derecha, separados de
+ * la sección anterior por una regla de tinta. Solo tokens.
+ */
+.ajustes-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.ajustes-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-6) var(--space-8);
+  border-top: 1px solid var(--rule-ink);
+}
+
+.ajustes-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ajustes-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ajustes-section__title {
+  font-size: var(--text-lg);
+}
+
+.ajustes-section__description {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  max-width: 34rem;
+}
+
+.ajustes-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  /* Las filas se reparten en dos columnas según el ancho REAL del contenido
+     (con barra lateral el ancho de la ventana no sirve de referencia). */
+  container-type: inline-size;
+}
+
+.ajustes-section--danger {
+  border-top-color: var(--negative);
+}
+
+.ajustes-section--danger .ajustes-section__title {
+  color: var(--negative);
+}
+
+@media (min-width: 1100px) {
+  .ajustes-section {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .ajustes-section__description {
+    max-width: none;
+  }
+}
+
+/* ── Fila rótulo + control ── */
+.ajustes-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ajustes-section__body > .ajustes-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ajustes-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ajustes-row__label {
+  font-weight: 500;
+}
+
+.ajustes-row__description {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.ajustes-row__control {
+  min-width: 0;
+}
+
+.ajustes-row__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Valor informativo (fecha de la última copia, versión, espacio usado). */
+.ajustes-value {
+  font-weight: 500;
+  text-align: start;
+}
+
+@container (min-width: 34rem) {
+  .ajustes-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .ajustes-row__control {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ajustes-row__control > .ui-control,
+  .ajustes-row__control > .ui-segmented {
+    width: 100%;
+  }
+
+  .ajustes-row__stack {
+    align-items: flex-end;
+  }
+
+  .ajustes-value {
+    text-align: end;
+  }
+}
+
+.ajustes-block + .ajustes-block {
+  margin-top: var(--space-3);
+}
+
+/* ── Bloque con subtítulo dentro de una sección ── */
+.ajustes-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ajustes-block__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ── Tipos de cambio ── */
+.ajustes-rates {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ajustes-rate {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ajustes-rate:first-child {
+  padding-top: 0;
+}
+
+.ajustes-rate__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.ajustes-rate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@container (min-width: 30rem) {
+  .ajustes-rate__form {
+    grid-template-columns: minmax(0, 20rem) auto;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  /* Alinea los botones con el control, bajo la etiqueta del campo. */
+  .ajustes-rate__actions {
+    padding-top: calc(var(--text-sm) * 1.5 + var(--space-1));
+  }
+}
+
+/* ── Grupos de campos del asistente CSV ── */
+.ajustes-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ajustes-fieldset__legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.ajustes-csv__detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 6.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ajustes-csv__errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--negative);
+  white-space: normal;
+}
