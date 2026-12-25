@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChartPie, Copy, ListFilter, Pencil, Plus, Tags, Trash2, TriangleAlert } from 'lucide-react';
+import { useMediaQuery } from '@/app/useMediaQuery';
 import type { Category, ID, YearMonth } from '@/domain/types';
 import { useBudgetRows, useBudgetsForMonth, useCategories } from '@/hooks/queries';
 import { currentMonth, formatMonth, isValidYearMonth, previousMonth, todayISO } from '@/lib/dates';
@@ -57,6 +58,9 @@ function BudgetRow({ item, month, pace, onEdit, onDelete }: BudgetRowProps) {
   const link = movementsLink(month, category.id);
   const allowance = dailyAllowance(remaining, pace);
   const showPaceMark = pace.phase === 'current' && state !== 'exceeded';
+  // Escritorio ancho: editar y eliminar a la vista en lugar de un menú (ver
+  // los movimientos ya es la propia fila).
+  const inlineActions = useMediaQuery('(min-width: 1280px)');
 
   let paceText: ReactNode = null;
   if (pace.phase === 'current' && state !== 'exceeded') {
@@ -80,15 +84,19 @@ function BudgetRow({ item, month, pace, onEdit, onDelete }: BudgetRowProps) {
       <Link to={link} className="presupuestos-row__main" title="Ver los gastos del mes en esta categoría">
         <div className="presupuestos-row__head">
           <span className="presupuestos-row__name">
-            <CategoryIcon name={category.icon} color={category.color} />
-            <span className="truncate">{category.name}</span>
-            {state === 'exceeded' && <Badge tone="negative">Excedido</Badge>}
-            {state === 'warning' && <Badge tone="warning">Cerca del tope</Badge>}
-            {category.archived && <Badge>Archivada</Badge>}
+            <span className="presupuestos-row__label">
+              <CategoryIcon name={category.icon} color={category.color} />
+              <span className="truncate">{category.name}</span>
+            </span>
+            <span className="presupuestos-row__status">
+              {state === 'exceeded' && <Badge tone="negative">Excedido</Badge>}
+              {state === 'warning' && <Badge tone="warning">Cerca del tope</Badge>}
+              {category.archived && <Badge>Archivada</Badge>}
+            </span>
           </span>
           <span className="presupuestos-row__figures">
             <Money amount={spent} strong />
-            <span className="muted"> de </span>
+            <span className="muted presupuestos-row__of"> de </span>
             <Money amount={budget.amount} tone="muted" />
           </span>
         </div>
@@ -119,31 +127,50 @@ function BudgetRow({ item, month, pace, onEdit, onDelete }: BudgetRowProps) {
         </div>
       </Link>
       <div className="presupuestos-row__actions">
-        <Menu
-          label={`Acciones del presupuesto de ${category.name}`}
-          items={[
-            {
-              id: 'edit',
-              label: 'Editar importe',
-              icon: <Pencil aria-hidden />,
-              onSelect: () => onEdit(item),
-            },
-            {
-              id: 'movements',
-              label: 'Ver movimientos',
-              icon: <ListFilter aria-hidden />,
-              onSelect: () => navigate(link),
-            },
-            {
-              id: 'delete',
-              label: 'Eliminar presupuesto',
-              icon: <Trash2 aria-hidden />,
-              danger: true,
-              separatorBefore: true,
-              onSelect: () => onDelete(item),
-            },
-          ]}
-        />
+        {inlineActions ? (
+          <>
+            <IconButton
+              size="sm"
+              label={`Editar el presupuesto de ${category.name}`}
+              onClick={() => onEdit(item)}
+            >
+              <Pencil aria-hidden />
+            </IconButton>
+            <IconButton
+              size="sm"
+              label={`Eliminar el presupuesto de ${category.name}`}
+              onClick={() => onDelete(item)}
+            >
+              <Trash2 aria-hidden />
+            </IconButton>
+          </>
+        ) : (
+          <Menu
+            label={`Acciones del presupuesto de ${category.name}`}
+            items={[
+              {
+                id: 'edit',
+                label: 'Editar importe',
+                icon: <Pencil aria-hidden />,
+                onSelect: () => onEdit(item),
+              },
+              {
+                id: 'movements',
+                label: 'Ver movimientos',
+                icon: <ListFilter aria-hidden />,
+                onSelect: () => navigate(link),
+              },
+              {
+                id: 'delete',
+                label: 'Eliminar presupuesto',
+                icon: <Trash2 aria-hidden />,
+                danger: true,
+                separatorBefore: true,
+                onSelect: () => onDelete(item),
+              },
+            ]}
+          />
+        )}
       </div>
     </li>
   );
@@ -226,7 +253,7 @@ export default function PresupuestosPage() {
     category !== null && !category.archived && category.kind === 'expense';
 
   return (
-    <div className="page">
+    <div className="page presupuestos-page">
       <PageHeader
         title="Presupuestos"
         subtitle="Un tope de gasto por categoría para cada mes."
@@ -269,64 +296,33 @@ export default function PresupuestosPage() {
             </p>
           )}
 
-          {summary.items.length === 0 ? (
-            categories.length === 0 ? (
-              <EmptyState
-                icon={Tags}
-                title="No hay categorías de gasto activas"
-                description="Los presupuestos se asignan a categorías de gasto. Crea o reactiva una para empezar."
-                action={
-                  <LinkButton variant="primary" to="/categorias">
-                    Ir a categorías
-                  </LinkButton>
-                }
-              />
-            ) : (
-              <EmptyState
-                icon={ChartPie}
-                title={`Aún no hay presupuestos para ${monthLabel}`}
-                description="Fija cuánto quieres gastar como máximo en cada categoría y sigue el avance durante el mes."
-                action={
-                  <Button variant="primary" iconLeft={<Plus aria-hidden />} onClick={() => openCreate()}>
-                    Crear presupuesto
-                  </Button>
-                }
-                secondaryAction={
-                  previousBudgets !== undefined && previousBudgets.length > 0 ? (
-                    <Button iconLeft={<Copy aria-hidden />} onClick={() => void startCopy()} loading={copying}>
-                      Copiar los de {prevLabel}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            )
-          ) : (
-            <>
-              <section className="section" aria-label={`Resumen de ${monthLabel}`}>
-                <StatGroup label={`Resumen de ${monthLabel}`}>
-                  <Stat label="Presupuestado" value={<Money amount={summary.totalBudgeted} />} />
-                  <Stat
-                    label="Gastado"
-                    value={<Money amount={summary.totalSpent} />}
-                    hint={
-                      totalPct !== null ? `${formatPct(totalPct, locale)} de lo presupuestado` : undefined
-                    }
-                  />
-                  <Stat
-                    label={summary.totalRemaining < 0 ? 'Excedido' : 'Restante'}
-                    value={
-                      <Money
-                        amount={Math.abs(summary.totalRemaining)}
-                        tone={summary.totalRemaining < 0 ? 'negative' : 'neutral'}
-                      />
-                    }
-                  />
-                  <Stat
-                    label="Sin presupuesto"
-                    value={<Money amount={unbudgetedTotal} />}
-                    hint="Gasto en categorías sin tope"
-                  />
-                </StatGroup>
+          {summary.items.length > 0 && (
+            <section className="section" aria-label={`Resumen de ${monthLabel}`}>
+              <StatGroup label={`Resumen de ${monthLabel}`}>
+                <Stat label="Presupuestado" value={<Money amount={summary.totalBudgeted} />} />
+                <Stat
+                  label="Gastado"
+                  value={<Money amount={summary.totalSpent} />}
+                  hint={
+                    totalPct !== null ? `${formatPct(totalPct, locale)} de lo presupuestado` : undefined
+                  }
+                />
+                <Stat
+                  label={summary.totalRemaining < 0 ? 'Excedido' : 'Restante'}
+                  value={
+                    <Money
+                      amount={Math.abs(summary.totalRemaining)}
+                      tone={summary.totalRemaining < 0 ? 'negative' : 'neutral'}
+                    />
+                  }
+                />
+                <Stat
+                  label="Sin presupuesto"
+                  value={<Money amount={unbudgetedTotal} />}
+                  hint="Gasto en categorías sin tope"
+                />
+              </StatGroup>
+              <div className="panel presupuestos-overall">
                 <div className="presupuestos-bar">
                   <ProgressBar
                     value={summary.totalSpent}
@@ -366,12 +362,57 @@ export default function PresupuestosPage() {
                     'Este mes aún no ha empezado: todavía no hay ritmo de gasto que comparar.'
                   )}
                 </p>
-              </section>
+              </div>
+            </section>
+          )}
 
-              <section className="section">
+          <div className="presupuestos-layout">
+            {summary.items.length === 0 ? (
+              categories.length === 0 ? (
+                <EmptyState
+                  icon={Tags}
+                  title="No hay categorías de gasto activas"
+                  description="Los presupuestos se asignan a categorías de gasto. Crea o reactiva una para empezar."
+                  action={
+                    <LinkButton variant="primary" to="/categorias">
+                      Ir a categorías
+                    </LinkButton>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={ChartPie}
+                  title={`Aún no hay presupuestos para ${monthLabel}`}
+                  description="Fija cuánto quieres gastar como máximo en cada categoría y sigue el avance durante el mes."
+                  action={
+                    <Button variant="primary" iconLeft={<Plus aria-hidden />} onClick={() => openCreate()}>
+                      Crear presupuesto
+                    </Button>
+                  }
+                  secondaryAction={
+                    previousBudgets !== undefined && previousBudgets.length > 0 ? (
+                      <Button iconLeft={<Copy aria-hidden />} onClick={() => void startCopy()} loading={copying}>
+                        Copiar los de {prevLabel}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )
+            ) : (
+              <section className="section presupuestos-categories">
                 <div className="section-head">
                   <h2>Por categoría</h2>
                   <span className="eyebrow">Gastado de presupuesto</span>
+                </div>
+                {/* Rótulos de columna: solo cuando las filas se reparten en
+                    columnas (escritorio). Decorativos: cada fila se lee completa. */}
+                <div className="presupuestos-head" aria-hidden="true">
+                  <span>Categoría</span>
+                  <span>Avance</span>
+                  <span className="text-end">Gastado</span>
+                  <span className="text-end">Presupuestado</span>
+                  <span className="text-end">Disponible</span>
+                  <span>Estado</span>
                 </div>
                 <ul className="presupuestos-list" aria-label={`Presupuestos de ${monthLabel}`}>
                   {summary.items.map((item) => (
@@ -396,47 +437,47 @@ export default function PresupuestosPage() {
                   }
                 />
               </section>
-            </>
-          )}
+            )}
 
-          {summary.unbudgeted.length > 0 && (
-            <section className="section">
-              <div className="section-head">
-                <h2>Gasto sin presupuesto</h2>
-              </div>
-              <p className="text-sm muted">
-                Gastos de {monthLabel} en categorías que no tienen tope este mes.
-              </p>
-              <Ledger label="Gasto en categorías sin presupuesto">
-                {summary.unbudgeted.map((entry) => {
-                  const category = entry.category;
-                  return (
-                    <LedgerRow
-                      key={category?.id ?? 'uncategorized'}
-                      leading={
-                        <CategoryIcon name={category?.icon ?? 'circle-ellipsis'} color={category?.color} />
-                      }
-                      title={category?.name ?? 'Sin categoría'}
-                      meta={category?.archived ? 'Categoría archivada' : undefined}
-                      amount={<Money amount={entry.spent} />}
-                      to={movementsLink(month, category?.id ?? null)}
-                      actions={
-                        canBudget(category) ? (
-                          <IconButton
-                            label={`Crear presupuesto para ${category.name}`}
-                            onClick={() => openCreate(category.id)}
-                          >
-                            <Plus aria-hidden />
-                          </IconButton>
-                        ) : undefined
-                      }
-                    />
-                  );
-                })}
-              </Ledger>
-              <LedgerTotal label="Total sin presupuesto" amount={<Money amount={unbudgetedTotal} strong />} />
-            </section>
-          )}
+            {summary.unbudgeted.length > 0 && (
+              <section className="section presupuestos-unbudgeted">
+                <div className="section-head">
+                  <h2>Gasto sin presupuesto</h2>
+                </div>
+                <p className="text-sm muted">
+                  Gastos de {monthLabel} en categorías que no tienen tope este mes.
+                </p>
+                <Ledger label="Gasto en categorías sin presupuesto">
+                  {summary.unbudgeted.map((entry) => {
+                    const category = entry.category;
+                    return (
+                      <LedgerRow
+                        key={category?.id ?? 'uncategorized'}
+                        leading={
+                          <CategoryIcon name={category?.icon ?? 'circle-ellipsis'} color={category?.color} />
+                        }
+                        title={category?.name ?? 'Sin categoría'}
+                        meta={category?.archived ? 'Categoría archivada' : undefined}
+                        amount={<Money amount={entry.spent} />}
+                        to={movementsLink(month, category?.id ?? null)}
+                        actions={
+                          canBudget(category) ? (
+                            <IconButton
+                              label={`Crear presupuesto para ${category.name}`}
+                              onClick={() => openCreate(category.id)}
+                            >
+                              <Plus aria-hidden />
+                            </IconButton>
+                          ) : undefined
+                        }
+                      />
+                    );
+                  })}
+                </Ledger>
+                <LedgerTotal label="Total sin presupuesto" amount={<Money amount={unbudgetedTotal} strong />} />
+              </section>
+            )}
+          </div>
         </>
       )}
 

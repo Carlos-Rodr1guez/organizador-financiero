@@ -1,6 +1,6 @@
 /* Estilos propios del formulario de movimientos. Solo tokens. */
 
-/* ── Fichas (etiquetas, filtros rápidos) ── */
+/* ── Fichas (etiquetas, filtros rápidos): chips en píldora ── */
 .mov-tags {
   display: flex;
   flex-direction: column;
@@ -17,14 +17,15 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  max-width: 100%;
   min-height: var(--control-h-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink-muted);
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -40,9 +41,13 @@
 }
 
 @media (hover: hover) {
-  .mov-chip:hover:not(:disabled) {
+  .mov-chip:hover:not(:disabled, [aria-pressed='true']) {
     background: var(--paper-sunken);
     color: var(--ink);
+  }
+
+  .mov-chip[aria-pressed='true']:hover:not(:disabled) {
+    background: var(--accent-hover);
   }
 }
 
@@ -51,18 +56,24 @@
   cursor: default;
 }
 
+/* Etiqueta ya añadida: ficha rellena, con su aspa para quitarla. */
 .mov-chip--removable {
-  border-color: var(--rule-ink);
+  border-color: var(--rule);
+  background: var(--paper-sunken);
   color: var(--ink);
 }
 
+/* Filtro activo: lima = seleccionado. Encima, texto oscuro; el borde lo
+   distingue también sobre blanco. */
 .mov-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--ink);
+  border-color: var(--accent-edge);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 .mov-chip > svg {
+  flex: none;
   width: 0.875rem;
   height: 0.875rem;
 }
@@ -80,7 +91,6 @@
   gap: var(--space-4);
 }
 
-/* Bloque «Repetir»: sangrado con una regla, como una nota al margen del libro. */
 .mov-form__repeat {
   display: flex;
   flex-direction: column;
@@ -89,12 +99,15 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Campos de la repetición: bloque hundido bajo la casilla que los abre. */
 .mov-form__repeat-fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--rule-strong);
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--paper-sunken);
 }
 
 .mov-form__every {
@@ -114,7 +127,46 @@
   border-top: 1px solid var(--rule);
 }
 
-.mov-form__delete.ui-button,
-.mov-form__delete.ui-button:hover:not(:disabled) {
-  color: var(--negative);
+/* ── Escritorio: el formulario en el diálogo centrado ──
+   Tipo e importe arriba; el resto de campos en tercios y mitades. Por debajo
+   de 900px no cambia nada. */
+@media (min-width: 900px) {
+  .ui-dialog.mov-form-dialog {
+    max-width: 46rem;
+  }
+
+  /* Transferencia entre monedas: lo que sale y lo que entra, lado a lado. */
+  .mov-form__amounts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    align-items: start;
+  }
+
+  .mov-form .mov-form__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mov-form .mov-form__grid > :not(.mov-form__third, .mov-form__half) {
+    grid-column: span 6;
+  }
+
+  .mov-form .mov-form__grid > .mov-form__third {
+    grid-column: span 2;
+  }
+
+  .mov-form .mov-form__grid > .mov-form__half {
+    grid-column: span 3;
+  }
+
+  /* Con «Vincular a», nota, etiquetas y vínculo comparten fila en tercios:
+     una fila menos, para que el formulario quepa sin desplazarse en una
+     ventana de 768–800px de alto. */
+  .mov-form .mov-form__grid:has(> .mov-form__link) > :is(.mov-form__note, .mov-form__tags, .mov-form__link) {
+    grid-column: span 2;
+  }
+
+  /* Algo menos de aire entre bloques que en móvil, por lo mismo. */
+  .mov-form {
+    gap: var(--space-4);
+  }
 }

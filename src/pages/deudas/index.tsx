@@ -198,7 +198,7 @@ export default function DeudasPage() {
                 )}
                 {closed.length > 0 && (
                   <>
-                    <div>
+                    <div className="deudas-toggles">
                       <Button
                         variant="ghost"
                         aria-expanded={closedVisible}

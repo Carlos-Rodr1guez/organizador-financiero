@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, isValidElement, useId, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cx } from './cx';
 import './Ledger.css';
@@ -15,7 +15,7 @@ export interface LedgerProps {
   children: ReactNode;
 }
 
-/** Lista tipo libro mayor: filas separadas por reglas finas, cifras a la derecha. */
+/** Lista de filas en una tarjeta: separadores tenues, cifras a la derecha. */
 export function Ledger({ label, dense = false, className, children }: LedgerProps) {
   return (
     <ul className={cx('ui-ledger', dense && 'ui-ledger--dense', className)} aria-label={label}>
@@ -53,6 +53,37 @@ export function LedgerGroup({ title, aside, dense = false, className, children }
   );
 }
 
+/** Un dato de `details` con indicaciones de composición. */
+export interface LedgerDetail {
+  content: ReactNode;
+  /**
+   * `'columns'`: solo existe como columna (fila ancha). En la línea secundaria
+   * de móvil no se pinta ni deja separador, y queda fuera del nombre accesible
+   * de la fila: es para un dato que ahí repetiría el título.
+   */
+  only?: 'columns';
+  /**
+   * No es una columna: en fila ancha se pinta pegado al título, en pequeño, y
+   * ocupa el hueco libre (etiquetas, «Recurrente»). En móvil es un dato más de
+   * la línea secundaria.
+   */
+  inline?: boolean;
+}
+
+function isLedgerDetail(detail: ReactNode | LedgerDetail): detail is LedgerDetail {
+  return (
+    typeof detail === 'object' &&
+    detail !== null &&
+    !isValidElement(detail) &&
+    !(Symbol.iterator in detail) &&
+    'content' in detail
+  );
+}
+
+function isBlank(node: ReactNode): boolean {
+  return node === null || node === undefined || node === false || node === '';
+}
+
 export interface LedgerRowProps {
   /** Marca inicial: icono de categoría, punto de color… */
   leading?: ReactNode;
@@ -60,6 +91,21 @@ export interface LedgerRowProps {
   title: ReactNode;
   /** Línea secundaria (categoría · cuenta · nota). */
   meta?: ReactNode;
+  /**
+   * Datos secundarios como COLUMNAS en escritorio (categoría, cuenta…). En
+   * móvil, o si la fila es estrecha, se leen en la línea secundaria separados
+   * por « · », igual que `meta`; cuando la fila mide 44rem o más, cada uno
+   * ocupa su columna de ancho fijo (`--ledger-col`, 11rem), alineada con las
+   * demás filas. Sustituye a `meta`: si pasas los dos, `meta` va primero en la
+   * misma línea y en escritorio es una columna más. Los rótulos de columna los
+   * pone `<LedgerHeader>`.
+   *
+   * Un dato vacío (`''`, `null`) conserva su columna pero no deja separador en
+   * la línea de móvil. Para un dato que solo debe verse como columna, o que no
+   * es columna, pasa un `LedgerDetail` (`{ content, only: 'columns' }`,
+   * `{ content, inline: true }`).
+   */
+  details?: ReadonlyArray<ReactNode | LedgerDetail>;
   /** Cifra principal, alineada a la derecha (normalmente `<Money>`). */
   amount?: ReactNode;
   /** Texto bajo la cifra (saldo resultante, moneda original…). */
@@ -87,16 +133,58 @@ export function LedgerRow({
   onClick,
   to,
   actions,
+  details,
   muted = false,
   selected = false,
   className,
 }: LedgerRowProps) {
+  // El separador « · » va delante de cada dato de la línea secundaria salvo el
+  // primero: los datos vacíos o solo-columna no dejan separador colgando.
+  const cells: Array<LedgerDetail & { empty: boolean; columnsOnly: boolean; separator: boolean }> = [];
+  let lineStarted = Boolean(meta);
+  for (const detail of details ?? []) {
+    const spec: LedgerDetail = isLedgerDetail(detail) ? detail : { content: detail };
+    const empty = isBlank(spec.content);
+    const columnsOnly = spec.only === 'columns';
+    const inLine = !empty && !columnsOnly;
+    cells.push({
+      ...spec,
+      empty,
+      columnsOnly,
+      separator: inLine && lineStarted,
+    });
+    if (inLine) lineStarted = true;
+  }
+  const hasDetails = cells.length > 0;
+  const hasInline = cells.some((cell) => cell.inline === true && !cell.empty);
   const content = (
     <>
       {leading && <span className="ui-ledger__leading">{leading}</span>}
       <span className="ui-ledger__text">
         <span className="ui-ledger__title">{title}</span>
-        {meta && <span className="ui-ledger__meta">{meta}</span>}
+        {hasDetails ? (
+          <span className="ui-ledger__meta ui-ledger__details">
+            {meta && <span className="ui-ledger__detail-lead">{meta}</span>}
+            {cells.map((cell, index) => (
+              <Fragment key={index}>
+                {cell.separator && <span className="ui-ledger__sep"> · </span>}
+                <span
+                  className={cx(
+                    'ui-ledger__detail',
+                    cell.empty && 'ui-ledger__detail--empty',
+                    cell.columnsOnly && 'ui-ledger__detail--columns-only',
+                    cell.inline === true && 'ui-ledger__detail--inline',
+                  )}
+                  aria-hidden={cell.columnsOnly ? true : undefined}
+                >
+                  {cell.content}
+                </span>
+              </Fragment>
+            ))}
+          </span>
+        ) : (
+          meta && <span className="ui-ledger__meta">{meta}</span>
+        )}
       </span>
       {(amount !== undefined || amountMeta !== undefined) && (
         <span className="ui-ledger__figures">
@@ -111,6 +199,8 @@ export function LedgerRow({
     <li
       className={cx(
         'ui-ledger__row',
+        hasDetails && 'ui-ledger__row--columns',
+        hasInline && 'ui-ledger__row--inline-detail',
         muted && 'ui-ledger__row--muted',
         selected && 'ui-ledger__row--selected',
         className,
@@ -129,6 +219,54 @@ export function LedgerRow({
       )}
       {actions && <div className="ui-ledger__actions">{actions}</div>}
     </li>
+  );
+}
+
+export interface LedgerHeaderProps {
+  /** Rótulo de la columna del título («Descripción»). */
+  title: ReactNode;
+  /** Rótulos de las columnas de `details`, en el mismo orden. */
+  details: readonly ReactNode[];
+  /** Rótulo de la columna de la cifra («Importe»). */
+  amount?: ReactNode;
+  /** Las filas llevan `leading`: reserva su hueco. */
+  leading?: boolean;
+  /** Las filas llevan `actions`: reserva su hueco. */
+  actions?: boolean;
+  /** Se queda pegada arriba al desplazar la página. */
+  sticky?: boolean;
+  className?: string;
+}
+
+/**
+ * Rótulos de columna para filas con `details`. Solo se ve cuando las filas se
+ * reparten en columnas (escritorio, 44rem o más); es decorativa para lectores
+ * de pantalla, que ya leen cada fila completa. Ponla encima del `Ledger` o del
+ * primer `LedgerGroup`, con el mismo ancho que ellos.
+ */
+export function LedgerHeader({
+  title,
+  details,
+  amount,
+  leading = false,
+  actions = false,
+  sticky = false,
+  className,
+}: LedgerHeaderProps) {
+  return (
+    <div className={cx('ui-ledger-header', sticky && 'ui-ledger-header--sticky', className)} aria-hidden="true">
+      <div className="ui-ledger-header__row">
+        {leading && <span className="ui-ledger__leading" />}
+        <span className="ui-ledger-header__title">{title}</span>
+        {details.map((detail, index) => (
+          <span key={index} className="ui-ledger__detail">
+            {detail}
+          </span>
+        ))}
+        <span className="ui-ledger__figures">{amount}</span>
+        {actions && <span className="ui-ledger-header__actions" />}
+      </div>
+    </div>
   );
 }
 
@@ -184,11 +322,18 @@ export interface TableProps<Row> {
   /** Hace las filas pulsables (también con Intro y Espacio). */
   onRowClick?: (row: Row) => void;
   dense?: boolean;
+  /**
+   * Cabecera pegajosa en escritorio (≥ 900px): los rótulos de columna se
+   * quedan arriba al desplazar la página. Para tablas largas que CABEN a lo
+   * ancho: en ese modo la tabla deja de desplazarse en horizontal (y por eso
+   * sus celdas sí pueden llevar un `Menu`). En móvil no cambia nada.
+   */
+  stickyHeader?: boolean;
   className?: string;
 }
 
 /**
- * Tabla de libro mayor para comparar varias cifras por fila (presupuesto /
+ * Tabla para comparar varias cifras por fila (presupuesto /
  * gastado / restante, cuadro de amortización). Se desplaza en horizontal si no
  * cabe. Para listas de una sola cifra usa `Ledger`.
  */
@@ -200,6 +345,7 @@ export function Table<Row>({
   rowKey,
   onRowClick,
   dense = false,
+  stickyHeader = false,
   className,
 }: TableProps<Row>) {
   const hasFooter = columns.some((column) => column.footer !== undefined);
@@ -219,7 +365,7 @@ export function Table<Row>({
   };
 
   return (
-    <div className={cx('ui-table-wrap', className)}>
+    <div className={cx('ui-table-wrap', stickyHeader && 'ui-table-wrap--sticky', className)}>
       <table className={cx('ui-table', dense && 'ui-table--dense')}>
         <caption className={captionVisible ? 'ui-table__caption' : 'sr-only'}>{caption}</caption>
         <colgroup>

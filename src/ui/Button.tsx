@@ -3,11 +3,11 @@ import { Link, type LinkProps } from 'react-router-dom';
 import { cx } from './cx';
 import './Button.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ghost-danger';
 export type ButtonSize = 'md' | 'sm';
 
 interface ButtonStyleProps {
-  /** `primary`: acción principal (una por vista). `secondary`: borde. `ghost`: sin borde. `danger`: destructiva. */
+  /** `primary`: acción principal (una por vista). `secondary`: borde. `ghost`: sin borde. `danger`: destructiva. `ghost-danger`: destructiva de texto, sin relleno. */
   variant?: ButtonVariant;
   /** `md` = 44px de alto (por defecto); `sm` = 36px, solo en barras densas de escritorio. */
   size?: ButtonSize;
@@ -96,7 +96,7 @@ export interface IconButtonProps extends Omit<ComponentPropsWithRef<'button'>, '
   label: string;
   /** El icono (lucide). */
   children: ReactNode;
-  variant?: Exclude<ButtonVariant, 'danger'>;
+  variant?: Exclude<ButtonVariant, 'danger' | 'ghost-danger'>;
   /** `sm` se ve de 36px pero conserva un área táctil de 44px. */
   size?: ButtonSize;
   loading?: boolean;

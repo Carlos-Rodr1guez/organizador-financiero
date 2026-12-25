@@ -10,18 +10,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'icons');
 mkdirSync(outDir, { recursive: true });
 
-const GREEN = [0x1f, 0x4d, 0x3a];
-const CREAM = [0xf4, 0xf1, 0xea];
-const GOLD = [0xd9, 0xa4, 0x41];
+// Identidad «Negro y lima»: fondo casi negro, barras en lima y una barra
+// gris (la serie secundaria de los gráficos).
+const BLACK = [0x0c, 0x0d, 0x0c];
+const LIME = [0xd4, 0xf5, 0x6b];
+const GREY = [0x3a, 0x3e, 0x37];
 
 /** Formas en coordenadas 0..1 (las mismas que el SVG, viewBox 100). */
 const BARS = [
-  { x: 0.24, y: 0.56, w: 0.12, h: 0.18 },
-  { x: 0.44, y: 0.44, w: 0.12, h: 0.3 },
-  { x: 0.64, y: 0.3, w: 0.12, h: 0.44 },
+  { x: 0.22, y: 0.5, w: 0.16, h: 0.26, color: GREY },
+  { x: 0.42, y: 0.38, w: 0.16, h: 0.38, color: LIME },
+  { x: 0.62, y: 0.24, w: 0.16, h: 0.52, color: LIME },
 ];
-const BAR_RADIUS = 0.03;
-const COIN = { cx: 0.3, cy: 0.36, r: 0.07 };
+const BAR_RADIUS = 0.045;
 
 function inRoundedRect(px, py, x, y, w, h, r) {
   if (px < x || px > x + w || py < y || py > y + h) return false;
@@ -40,13 +41,10 @@ function sample(u, v, { maskable }) {
   const scale = maskable ? 0.72 : 1;
   const x = (u - 0.5) / scale + 0.5;
   const y = (v - 0.5) / scale + 0.5;
-  const dx = x - COIN.cx;
-  const dy = y - COIN.cy;
-  if (dx * dx + dy * dy <= COIN.r * COIN.r) return [...GOLD, 255];
   for (const b of BARS) {
-    if (inRoundedRect(x, y, b.x, b.y, b.w, b.h, BAR_RADIUS)) return [...CREAM, 255];
+    if (inRoundedRect(x, y, b.x, b.y, b.w, b.h, BAR_RADIUS)) return [...b.color, 255];
   }
-  return [...GREEN, 255];
+  return [...BLACK, 255];
 }
 
 function render(size, options) {
@@ -136,11 +134,10 @@ for (const { file, size, maskable } of targets) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Organizador financiero">
-  <rect width="100" height="100" rx="22" fill="#1f4d3a"/>
-  <circle cx="30" cy="36" r="7" fill="#d9a441"/>
-  <rect x="24" y="56" width="12" height="18" rx="3" fill="#f4f1ea"/>
-  <rect x="44" y="44" width="12" height="30" rx="3" fill="#f4f1ea"/>
-  <rect x="64" y="30" width="12" height="44" rx="3" fill="#f4f1ea"/>
+  <rect width="100" height="100" rx="22" fill="#0c0d0c"/>
+  <rect x="22" y="50" width="16" height="26" rx="4.5" fill="#3a3e37"/>
+  <rect x="42" y="38" width="16" height="38" rx="4.5" fill="#d4f56b"/>
+  <rect x="62" y="24" width="16" height="52" rx="4.5" fill="#d4f56b"/>
 </svg>
 `;
 writeFileSync(join(root, 'public', 'favicon.svg'), svg);

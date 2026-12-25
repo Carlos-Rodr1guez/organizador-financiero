@@ -26,6 +26,7 @@ import {
   EmptyState,
   Input,
   LedgerGroup,
+  LedgerHeader,
   LoadingBlock,
   Menu,
   Money,
@@ -77,7 +78,7 @@ export function LedgerView({ query, onQueryChange, onEdit, onCreate }: LedgerVie
   };
 
   return (
-    <div className="stack stack--loose">
+    <div className="stack movs-view">
       <div className="movs-toolbar">
         <Input
           type="search"
@@ -297,6 +298,8 @@ function LedgerList({ filters, total, lookups, settings, today, onEdit }: Ledger
 
   return (
     <div className="movs-list">
+      {/* Rótulos de columna: solo se ven cuando las filas se reparten en columnas (escritorio). */}
+      <LedgerHeader sticky leading actions title="Descripción" details={['Categoría', 'Cuenta']} amount="Importe" />
       {groups.map((group, index) => {
         const partial = lastDayPartial && index === groups.length - 1;
         const net = partial ? null : dayNet(group.items, lookups, settings);

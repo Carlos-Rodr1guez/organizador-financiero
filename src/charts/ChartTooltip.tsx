@@ -24,7 +24,7 @@ function readLabel(datum: unknown, key: string): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** Tooltip común: rótulo del punto y una fila por serie, cifras en mono a la derecha. */
+/** Tooltip común: rótulo del punto y una fila por serie, cifras tabulares a la derecha. */
 export function ChartTooltip({
   active,
   label,

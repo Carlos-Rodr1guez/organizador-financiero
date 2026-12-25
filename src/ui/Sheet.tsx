@@ -18,9 +18,15 @@ export interface SheetProps {
   footer?: ReactNode;
   /**
    * Borde desde el que entra: `auto` (por defecto) = desde abajo en móvil y
-   * panel lateral derecho en escritorio; `bottom` o `right` lo fijan.
+   * diálogo centrado en escritorio (≥ 900px); `bottom` o `right` lo fijan
+   * (`right` = panel lateral a toda la altura).
    */
   side?: 'auto' | 'bottom' | 'right';
+  /**
+   * Ancho del diálogo centrado de escritorio (solo con `side="auto"`):
+   * `sm` 28rem · `md` 36rem (por defecto) · `lg` 48rem. En móvil no cambia nada.
+   */
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
@@ -29,7 +35,16 @@ export interface SheetProps {
  * filtros, detalle de un movimiento, el menú «Más». Para formularios de alta o
  * edición usa `Dialog`.
  */
-export function Sheet({ open, onClose, title, children, footer, side = 'auto', className }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  side = 'auto',
+  size = 'md',
+  className,
+}: SheetProps) {
   const panelRef = useModal<HTMLDivElement>({ open, onClose, dismissible: true });
   const titleId = useId();
 
@@ -44,7 +59,7 @@ export function Sheet({ open, onClose, title, children, footer, side = 'auto', c
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cx('ui-sheet', className)}
+        className={cx('ui-sheet', size !== 'md' && `ui-sheet--${size}`, className)}
       >
         <header className="ui-sheet__header">
           <h2 className="ui-sheet__title" id={titleId}>

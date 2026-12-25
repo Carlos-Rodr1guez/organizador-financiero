@@ -2,15 +2,10 @@
  * Hoja de estilos global. `main.tsx` solo importa este archivo.
  * El CSS de cada primitiva vive junto a su componente en `src/ui`.
  *
- * Fuentes autoalojadas (@fontsource): nunca desde un CDN. Solo el subconjunto
- * latino, que cubre el español, para no inflar el precache del service worker.
+ * Fuente autoalojada (@fontsource-variable): nunca desde un CDN. Una sola
+ * familia variable, Figtree (300–900), para títulos, texto y cifras.
  */
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
-@import '@fontsource/ibm-plex-sans/latin-600.css';
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource-variable/figtree/wght.css';
 @import './tokens.css';
 @import './base.css';
 @import './utilities.css';

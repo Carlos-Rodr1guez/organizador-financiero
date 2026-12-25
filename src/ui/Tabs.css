@@ -1,8 +1,13 @@
+/* Pestañas en píldora: grupo oscuro (en ambos temas) y pestaña activa en lima. */
 .ui-tabs {
   display: flex;
-  gap: var(--space-5);
+  gap: 2px;
+  width: fit-content;
   max-width: 100%;
-  border-bottom: 1px solid var(--rule);
+  padding: 4px;
+  background: var(--chrome-pill);
+  border: 1px solid var(--chrome-rule);
+  border-radius: var(--radius-pill);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -17,58 +22,69 @@
   align-items: center;
   gap: var(--space-2);
   flex: none;
-  min-height: var(--control-h);
-  padding: 0 var(--space-1);
-  font-size: var(--text-base);
+  min-height: calc(var(--control-h) - 10px);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--chrome-ink-muted);
   white-space: nowrap;
-  transition: color var(--dur-fast) ease;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 
-/* La pestaña activa se subraya con tinta, como una entrada marcada en el libro. */
+/* Área táctil de 44px aunque la píldora mida 34px. */
 .ui-tabs__tab::after {
   content: '';
   position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transition: transform var(--dur) var(--ease-out);
+  inset: -5px 0;
 }
 
 .ui-tabs__tab[aria-selected='true'] {
-  color: var(--ink);
-}
-
-.ui-tabs__tab[aria-selected='true']::after {
-  transform: scaleX(1);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 @media (hover: hover) {
-  .ui-tabs__tab:hover:not(:disabled) {
-    color: var(--ink);
+  .ui-tabs__tab:hover:not(:disabled, [aria-selected='true']) {
+    background: var(--chrome-hover);
+    color: var(--chrome-ink);
   }
 }
 
 .ui-tabs__tab:disabled {
-  color: var(--ink-disabled);
+  color: var(--chrome-ink-disabled);
 }
 
 .ui-tabs__tab:focus-visible {
+  outline-color: var(--chrome-focus);
   outline-offset: -2px;
+  border-radius: var(--radius-pill);
+}
+
+.ui-tabs__tab[aria-selected='true']:focus-visible {
+  outline-color: var(--on-accent);
+  outline-offset: -4px;
 }
 
 .ui-tabs__badge {
+  min-width: 1.25rem;
   padding: 0 0.375rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  background: var(--chrome-hover);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.5;
-  color: var(--ink-muted);
+  line-height: 1.25rem;
+  text-align: center;
+  color: var(--chrome-ink);
+}
+
+.ui-tabs__tab[aria-selected='true'] .ui-tabs__badge {
+  background: var(--on-accent);
+  color: var(--accent);
 }
 
 .ui-tabs__panel {

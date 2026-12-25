@@ -18,7 +18,7 @@ export interface StatDelta {
 }
 
 export interface StatProps {
-  /** Rótulo en versalitas. */
+  /** Rótulo pequeño sobre la cifra. */
   label: string;
   /** La cifra (normalmente `<Money>`), o un texto corto. */
   value: ReactNode;
@@ -27,6 +27,12 @@ export interface StatProps {
   hint?: ReactNode;
   /** `lg` para la cifra principal de una página (una sola); `md` para el resto. */
   size?: 'md' | 'lg';
+  /**
+   * `hero`: tarjeta lima con rayas y texto oscuro para LA cifra protagonista
+   * de la página (como mucho una; combínala con `size="lg"`). Por defecto,
+   * tarjeta normal.
+   */
+  tone?: 'default' | 'hero';
   className?: string;
 }
 
@@ -34,13 +40,26 @@ const DIRECTION_ICONS = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus } 
 const DIRECTION_WORDS = { up: 'Sube', down: 'Baja', flat: 'Sin cambio' } as const;
 
 /**
- * Cifra destacada con rótulo y variación. Sin caja: se separa de sus vecinas
- * con reglas (coloca varias dentro de `<StatGroup>`).
+ * Cifra destacada con rótulo y variación, en su propia tarjeta (coloca varias
+ * dentro de `<StatGroup>`). Con `tone="hero"` es la tarjeta lima con rayas.
  */
-export function Stat({ label, value, delta, hint, size = 'md', className }: StatProps) {
+export function Stat({
+  label,
+  value,
+  delta,
+  hint,
+  size = 'md',
+  tone = 'default',
+  className,
+}: StatProps) {
   const DeltaIcon = delta ? DIRECTION_ICONS[delta.direction] : null;
   return (
-    <div className={cx('ui-stat', size === 'lg' && 'ui-stat--lg', className)}>
+    <div className={cx(
+        'ui-stat',
+        size === 'lg' && 'ui-stat--lg',
+        tone === 'hero' && 'ui-stat--hero',
+        className,
+      )}>
       <dt className="ui-stat__label">{label}</dt>
       <dd className="ui-stat__body">
         <span className="ui-stat__value">{value}</span>
@@ -66,7 +85,7 @@ export interface StatGroupProps {
   children: ReactNode;
 }
 
-/** Fila de cifras separadas por reglas; las que no caben bajan a otra línea (en móvil se apilan). */
+/** Fila de tarjetas de cifras; las que no caben bajan a otra línea (en móvil, dos por fila o apiladas). */
 export function StatGroup({ label, className, children }: StatGroupProps) {
   return (
     <div className={cx('ui-stat-group', className)}>

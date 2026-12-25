@@ -15,14 +15,20 @@ export interface DialogProps {
   /** Texto introductorio bajo el título. */
   description?: ReactNode;
   children?: ReactNode;
-  /** Botones de acción. En móvil quedan fijos al pie. */
+  /**
+   * Botones de acción. En móvil quedan fijos al pie; en escritorio, abajo a la
+   * derecha. Un hijo con `data-footer-start` se queda a la izquierda en escritorio.
+   */
   footer?: ReactNode;
   /**
    * Si se pasa, el contenido y el pie se envuelven en un `<form noValidate>` y
    * un botón `type="submit"` del pie lo envía. El `preventDefault` ya está hecho.
    */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
-  /** Ancho máximo en escritorio: `sm` 26rem · `md` 34rem (por defecto) · `lg` 46rem. */
+  /**
+   * Ancho máximo: `sm` 26rem · `md` 34rem (por defecto) · `lg` 46rem; desde
+   * 900px, 28 · 36 · 48rem. Con `lg` caben dos columnas de campos (`form-grid`).
+   */
   size?: 'sm' | 'md' | 'lg';
   /**
    * En pantallas estrechas: `fullscreen` (por defecto, para formularios) o

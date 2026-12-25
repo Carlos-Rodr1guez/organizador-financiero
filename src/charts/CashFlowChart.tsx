@@ -31,6 +31,9 @@ export interface CashFlowChartProps {
   tableDefaultOpen?: boolean;
 }
 
+/** Alto en escritorio cuando el gráfico ocupa una fila ancha (si no se fija `height`). */
+const WIDE_HEIGHT = 320;
+
 const DEFAULT_EMPTY: ChartEmpty = {
   icon: TrendingUp,
   title: 'Sin entradas ni salidas en este periodo',
@@ -49,7 +52,7 @@ export function CashFlowChart({
   periodHeader = 'Periodo',
   summary,
   empty = DEFAULT_EMPTY,
-  height = 280,
+  height,
   tableDefaultOpen,
 }: CashFlowChartProps) {
   const chart = useChartTheme();
@@ -110,7 +113,8 @@ export function CashFlowChart({
       summary={summary}
       isEmpty={isEmpty}
       empty={empty}
-      height={height}
+      height={height ?? 280}
+      wideHeight={height ?? WIDE_HEIGHT}
       tableDefaultOpen={tableDefaultOpen}
       table={
         <Table
@@ -122,7 +126,7 @@ export function CashFlowChart({
         />
       }
     >
-      <AreaChart data={[...points]} margin={{ top: 8, right: 28, bottom: 0, left: 0 }}>
+      <AreaChart data={[...points]} margin={{ top: 8, right: 40, bottom: 0, left: 0 }}>
         <CartesianGrid {...chart.grid} />
         <XAxis dataKey="label" {...chart.axis} minTickGap={16} />
         <YAxis {...chart.axis} width="auto" tickFormatter={money.axis} />
@@ -140,7 +144,7 @@ export function CashFlowChart({
           fill={chart.colors.accent}
           fillOpacity={0.12}
           {...chart.line}
-          activeDot={{ r: 5, fill: chart.colors.accent, stroke: chart.colors.paper, strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: chart.colors.accent, stroke: chart.colors.raised, strokeWidth: 2 }}
         />
       </AreaChart>
     </ChartFrame>

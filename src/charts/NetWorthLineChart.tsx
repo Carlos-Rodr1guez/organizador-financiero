@@ -28,6 +28,9 @@ export interface NetWorthLineChartProps {
   tableDefaultOpen?: boolean;
 }
 
+/** Alto en escritorio cuando el gráfico ocupa una fila ancha (si no se fija `height`). */
+const WIDE_HEIGHT = 320;
+
 const DEFAULT_EMPTY: ChartEmpty = {
   icon: LineIcon,
   title: 'Aún no hay patrimonio que mostrar',
@@ -44,7 +47,7 @@ export function NetWorthLineChart({
   label = 'Evolución del patrimonio neto',
   summary,
   empty = DEFAULT_EMPTY,
-  height = 280,
+  height,
   tableDefaultOpen,
 }: NetWorthLineChartProps) {
   const chart = useChartTheme();
@@ -83,7 +86,8 @@ export function NetWorthLineChart({
       summary={summary}
       isEmpty={points.length === 0}
       empty={empty}
-      height={height}
+      height={height ?? 280}
+      wideHeight={height ?? WIDE_HEIGHT}
       tableDefaultOpen={tableDefaultOpen}
       table={
         <Table
@@ -95,7 +99,7 @@ export function NetWorthLineChart({
         />
       }
     >
-      <LineChart data={[...points]} margin={{ top: 8, right: 28, bottom: 0, left: 0 }}>
+      <LineChart data={[...points]} margin={{ top: 8, right: 40, bottom: 0, left: 0 }}>
         <CartesianGrid {...chart.grid} />
         <XAxis dataKey="label" {...chart.axis} minTickGap={16} />
         <YAxis {...chart.axis} width="auto" tickFormatter={money.axis} domain={['auto', 'auto']} />
@@ -113,10 +117,10 @@ export function NetWorthLineChart({
           {...chart.line}
           dot={
             points.length <= MARKERS_UP_TO
-              ? { r: 4, fill: chart.colors.accent, stroke: chart.colors.paper, strokeWidth: 2 }
+              ? { r: 4, fill: chart.colors.accent, stroke: chart.colors.raised, strokeWidth: 2 }
               : false
           }
-          activeDot={{ r: 5, fill: chart.colors.accent, stroke: chart.colors.paper, strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: chart.colors.accent, stroke: chart.colors.raised, strokeWidth: 2 }}
         />
       </LineChart>
     </ChartFrame>

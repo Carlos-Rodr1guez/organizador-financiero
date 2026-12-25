@@ -31,6 +31,7 @@ import type {
 import {
   Badge,
   CategoryIcon,
+  cx,
   EmptyState,
   Ledger,
   LedgerRow,
@@ -68,12 +69,24 @@ interface SectionProps {
   aside?: ReactNode;
   /** Aclaración bajo el título. */
   note?: ReactNode;
+  /**
+   * `true` cuando el contenido ya es una tarjeta (cifras de resumen, tabla
+   * suelta): la sección no añade panel, para no anidar tarjetas.
+   */
+  bare?: boolean;
+  /**
+   * En escritorio ancho (≥ 1280px) la sección ocupa media rejilla y comparte
+   * fila con la siguiente `half`. En móvil no cambia nada.
+   */
+  half?: boolean;
   children: ReactNode;
 }
 
-export function Section({ title, aside, note, children }: SectionProps) {
+export function Section({ title, aside, note, bare = false, half = false, children }: SectionProps) {
   return (
-    <section className="section reportes-section">
+    <section
+      className={cx(bare ? 'section' : 'panel', 'reportes-section', half && 'reportes-section--half')}
+    >
       <div className="section-head">
         <h2>{title}</h2>
         {aside && <div className="cluster cluster--end reportes-no-print">{aside}</div>}
@@ -118,6 +131,7 @@ export function SummarySection({ summary, comparison, largest, compare, filters 
   return (
     <Section
       title="Resumen"
+      bare
       aside={
         <LinkButton
           variant="ghost"
@@ -226,7 +240,7 @@ export function MonthlySection({
 }) {
   const { locale } = useFormat();
   return (
-    <Section title="Ingresos y gastos por mes">
+    <Section title="Ingresos y gastos por mes" half>
       {monthly === undefined ? (
         <LoadingBlock label="Calculando la serie mensual…" rows={4} />
       ) : (
@@ -291,6 +305,7 @@ export function CategorySection({
   return (
     <Section
       title={`${noun} por categoría`}
+      half
       aside={
         <>
           <SegmentedControl<CategoryKind>
@@ -327,7 +342,7 @@ export function CategorySection({
           action={newMovementAction}
         />
       ) : (
-        <div className="reportes-split">
+        <div className="reportes-split" data-view={view}>
           <Chart
             label={`${noun} por categoría`}
             currency={breakdown.currency}
@@ -710,6 +725,7 @@ export function ComparisonSection({
             columns={totalColumns}
             rows={totals}
             rowKey={(row) => row.id}
+            className="reportes-totals"
           />
           <div className="stack">
             <h3 className="eyebrow">Gasto por categoría, de mayor a menor cambio</h3>
@@ -812,6 +828,7 @@ export function BudgetsSection({
   return (
     <Section
       title="Cumplimiento de presupuestos por mes"
+      bare
       note={
         <>
           Cada mes compara lo presupuestado con lo gastado en esas categorías.

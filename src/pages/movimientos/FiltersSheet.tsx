@@ -64,6 +64,7 @@ export function FiltersSheet({
       open={open}
       onClose={onClose}
       title="Filtros"
+      size="lg"
       footer={
         <>
           <Button
@@ -88,7 +89,7 @@ export function FiltersSheet({
             <button
               key={type}
               type="button"
-              className="mov-chip movs-chip-plain"
+              className="mov-chip"
               aria-pressed={query.types.includes(type)}
               onClick={() => onChange({ ...query, types: toggle(query.types, type) })}
             >
@@ -122,15 +123,17 @@ export function FiltersSheet({
 
       {accounts.length > 0 && (
         <Group legend="Cuentas">
-          {visibleAccounts.map((account) => (
-            <Checkbox
-              key={account.id}
-              label={account.archived ? `${account.name} (archivada)` : account.name}
-              description={account.currency}
-              checked={query.accountIds.includes(account.id)}
-              onCheckedChange={() => onChange({ ...query, accountIds: toggle(query.accountIds, account.id) })}
-            />
-          ))}
+          <div className="movs-filter-checks">
+            {visibleAccounts.map((account) => (
+              <Checkbox
+                key={account.id}
+                label={account.archived ? `${account.name} (archivada)` : account.name}
+                description={account.currency}
+                checked={query.accountIds.includes(account.id)}
+                onCheckedChange={() => onChange({ ...query, accountIds: toggle(query.accountIds, account.id) })}
+              />
+            ))}
+          </div>
           {archivedAccounts.length > 0 && (
             <details className="movs-filter-more">
               <summary>Cuentas archivadas ({archivedAccounts.length})</summary>
@@ -149,17 +152,21 @@ export function FiltersSheet({
       )}
 
       <Group legend="Categorías de gasto">
-        {categoryBoxes(byKind('expense'))}
-        <Checkbox
-          label="Sin categoría"
-          description="Ingresos y gastos que no tienen categoría"
-          checked={query.uncategorized}
-          onCheckedChange={(uncategorized) => onChange({ ...query, uncategorized })}
-        />
+        <div className="movs-filter-checks">
+          {categoryBoxes(byKind('expense'))}
+          <Checkbox
+            label="Sin categoría"
+            description="Ingresos y gastos que no tienen categoría"
+            checked={query.uncategorized}
+            onCheckedChange={(uncategorized) => onChange({ ...query, uncategorized })}
+          />
+        </div>
       </Group>
 
       {byKind('income').length > 0 && (
-        <Group legend="Categorías de ingreso">{categoryBoxes(byKind('income'))}</Group>
+        <Group legend="Categorías de ingreso">
+          <div className="movs-filter-checks">{categoryBoxes(byKind('income'))}</div>
+        </Group>
       )}
 
       {tags.length > 0 && (

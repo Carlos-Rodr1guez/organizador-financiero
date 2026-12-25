@@ -182,16 +182,17 @@ function ReportView({ state, range, accounts, categories, onChange, onReset }: R
             </Button>
           </div>
         }
-      >
-        <FilterBar
-          state={state}
-          resolved={{ ok: true, range }}
-          accounts={accounts}
-          categories={categories}
-          onChange={onChange}
-          onReset={onReset}
-        />
-      </PageHeader>
+      />
+      {/* Hermana de la cabecera (no hija): así puede quedarse pegada arriba al
+          desplazar la página en escritorio. El orden de lectura es el mismo. */}
+      <FilterBar
+        state={state}
+        resolved={{ ok: true, range }}
+        accounts={accounts}
+        categories={categories}
+        onChange={onChange}
+        onReset={onReset}
+      />
 
       <dl className="reportes-print-only reportes-print-context">
         <div>
@@ -222,39 +223,41 @@ function ReportView({ state, range, accounts, categories, onChange, onReset }: R
         compare={state.compare}
         filters={filters}
       />
-      <MonthlySection monthly={monthly} summary={summary} />
-      <CategorySection
-        breakdown={breakdown}
-        kind={kind}
-        onKindChange={setKind}
-        view={categoryView}
-        onViewChange={setCategoryView}
-        filters={filters}
-      />
-      <NetWorthSection
-        netWorth={netWorth}
-        granularity={netWorthGranularity}
-        categoryFilterActive={state.categoryIds.length > 0 || state.uncategorized}
-        accountFilterActive={state.accountIds.length > 0}
-      />
-      <CashFlowSection
-        cashFlow={cashFlow}
-        range={range}
-        granularity={cashFlowGranularity}
-        onGranularityChange={setCashFlowChoice}
-      />
-      <ComparisonSection
-        comparison={comparison}
-        range={range}
-        previousRange={previousRange}
-        compare={state.compare}
-        onCompareChange={(compare) => onChange({ compare })}
-      />
-      <BudgetsSection
-        budgets={budgets}
-        truncated={allMonths.length > BUDGET_MONTHS_MAX}
-        scopeFiltersActive={hasScopeFilters(state)}
-      />
+      <div className="reportes-grid">
+        <MonthlySection monthly={monthly} summary={summary} />
+        <CategorySection
+          breakdown={breakdown}
+          kind={kind}
+          onKindChange={setKind}
+          view={categoryView}
+          onViewChange={setCategoryView}
+          filters={filters}
+        />
+        <NetWorthSection
+          netWorth={netWorth}
+          granularity={netWorthGranularity}
+          categoryFilterActive={state.categoryIds.length > 0 || state.uncategorized}
+          accountFilterActive={state.accountIds.length > 0}
+        />
+        <CashFlowSection
+          cashFlow={cashFlow}
+          range={range}
+          granularity={cashFlowGranularity}
+          onGranularityChange={setCashFlowChoice}
+        />
+        <ComparisonSection
+          comparison={comparison}
+          range={range}
+          previousRange={previousRange}
+          compare={state.compare}
+          onCompareChange={(compare) => onChange({ compare })}
+        />
+        <BudgetsSection
+          budgets={budgets}
+          truncated={allMonths.length > BUDGET_MONTHS_MAX}
+          scopeFiltersActive={hasScopeFilters(state)}
+        />
+      </div>
     </div>
   );
 }
@@ -322,16 +325,15 @@ export default function ReportesPage() {
   if (!resolved.ok) {
     return (
       <div className="page reportes">
-        <PageHeader title="Reportes" subtitle="Periodo personalizado">
-          <FilterBar
-            state={state}
-            resolved={resolved}
-            accounts={accounts}
-            categories={categories}
-            onChange={onChange}
-            onReset={onReset}
-          />
-        </PageHeader>
+        <PageHeader title="Reportes" subtitle="Periodo personalizado" />
+        <FilterBar
+          state={state}
+          resolved={resolved}
+          accounts={accounts}
+          categories={categories}
+          onChange={onChange}
+          onReset={onReset}
+        />
         <EmptyState
           icon={CalendarRange}
           title="Elige un periodo válido"

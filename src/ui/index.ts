@@ -1,5 +1,5 @@
 /**
- * Sistema de diseño «Libro mayor contemporáneo».
+ * Sistema de diseño «Negro y lima» (opción D).
  * Importa siempre desde `@/ui`. Guía de uso: docs/DISENO.md.
  */
 export { cx } from './cx';
@@ -54,9 +54,11 @@ export type { ToastApi, ToastOptions, ToastTone } from './Toast';
 // Datos
 export { Money } from './Money';
 export type { MoneyProps, MoneyTone } from './Money';
-export { Ledger, LedgerGroup, LedgerRow, LedgerTotal, Table } from './Ledger';
+export { Ledger, LedgerGroup, LedgerHeader, LedgerRow, LedgerTotal, Table } from './Ledger';
 export type {
+  LedgerDetail,
   LedgerGroupProps,
+  LedgerHeaderProps,
   LedgerProps,
   LedgerRowProps,
   LedgerTotalProps,

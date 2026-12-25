@@ -2,8 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--rule-ink);
 }
 
 .ui-page-header__back {
@@ -22,7 +20,7 @@
 .ui-page-header__back > svg {
   width: 1rem;
   height: 1rem;
-  stroke-width: 1.6;
+  stroke-width: 2;
 }
 
 @media (hover: hover) {
@@ -48,7 +46,7 @@
 }
 
 .ui-page-header__title {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   overflow-wrap: anywhere;
 }
 
@@ -72,6 +70,26 @@
 
 @media (min-width: 900px) {
   .ui-page-header__title {
-    font-size: var(--text-3xl);
+    font-size: var(--text-2xl);
+  }
+
+  /* Acciones siempre a la derecha, también si bajan de línea. */
+  .ui-page-header__row {
+    align-items: center;
+  }
+
+  .ui-page-header__actions {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  .ui-page-header__subtitle {
+    max-width: 68ch;
+  }
+
+  /* En la barra, el hijo marcado con `data-end` se va a la derecha solo en
+     escritorio: filtros a la izquierda, acciones de vista a la derecha. */
+  .ui-page-header__toolbar > [data-end] {
+    margin-inline-start: auto;
   }
 }

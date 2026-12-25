@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ArchiveRestore, ListFilter, Pencil, Plus, RotateCcw, Tags, Trash2 } from 'lucide-react';
+import { useMediaQuery } from '@/app/useMediaQuery';
 import type { Category, CategoryKind } from '@/domain/types';
 import { useCategories, useCategoryUsage } from '@/hooks/queries';
 import { formatNumber } from '@/lib/money';
@@ -29,6 +30,8 @@ import './categorias.css';
 
 const KIND_TITLES: Record<CategoryKind, string> = { expense: 'Gastos', income: 'Ingresos' };
 const KIND_NOUNS: Record<CategoryKind, string> = { expense: 'gasto', income: 'ingreso' };
+
+const KINDS: readonly CategoryKind[] = ['expense', 'income'];
 
 type FormState = { category?: Category } | null;
 
@@ -133,6 +136,9 @@ export default function CategoriasPage() {
   const [form, setForm] = useState<FormState>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [restoring, setRestoring] = useState(false);
+  // Escritorio ancho: gastos e ingresos lado a lado, sin pestañas. Cada lista
+  // se pinta una sola vez (no hay una copia «para PC»).
+  const sideBySide = useMediaQuery('(min-width: 1100px)');
 
   const openCreate = () => setForm({});
   const openEdit = (category: Category) => setForm({ category });
@@ -159,6 +165,85 @@ export default function CategoriasPage() {
   const ofKind = (target: CategoryKind) => (categories ?? []).filter((category) => category.kind === target);
   const activeCount = (target: CategoryKind) => ofKind(target).filter((category) => !category.archived).length;
 
+  const renderKind = (panelKind: CategoryKind) => {
+    const list = ofKind(panelKind);
+    const active = list.filter((category) => !category.archived);
+    const archived = list.filter((category) => category.archived);
+    return categories === undefined ? (
+      <LoadingBlock shape="ledger" label="Cargando categorías…" />
+    ) : list.length === 0 ? (
+      <EmptyState
+        icon={Tags}
+        title={`Aún no hay categorías de ${KIND_NOUNS[panelKind]}`}
+        description="Crea la primera o recupera las categorías predeterminadas."
+        action={
+          <Button variant="primary" iconLeft={<Plus aria-hidden />} onClick={openCreate}>
+            Crear categoría
+          </Button>
+        }
+        secondaryAction={
+          <Button onClick={() => void restoreDefaults()} loading={restoring}>
+            Restaurar predeterminadas
+          </Button>
+        }
+      />
+    ) : (
+      <>
+        <section className="section">
+          <div className="section-head">
+            <h2>{KIND_TITLES[panelKind]} activas</h2>
+            <span className="eyebrow">Movimientos</span>
+          </div>
+          {active.length === 0 ? (
+            <EmptyState
+              size="sm"
+              headingLevel={3}
+              title={`Todas las categorías de ${KIND_NOUNS[panelKind]} están archivadas`}
+              description="Reactiva alguna o crea una nueva para poder clasificar movimientos."
+              action={
+                <Button variant="primary" onClick={openCreate}>
+                  Crear categoría
+                </Button>
+              }
+            />
+          ) : (
+            <Ledger label={`Categorías de ${KIND_NOUNS[panelKind]} activas`}>
+              {active.map((category) => (
+                <CategoryRow
+                  key={category.id}
+                  category={category}
+                  onEdit={openEdit}
+                  onDelete={setDeleting}
+                />
+              ))}
+            </Ledger>
+          )}
+        </section>
+        {archived.length > 0 && (
+          <section className="section">
+            <div className="section-head">
+              <h2>Archivadas</h2>
+              <span className="eyebrow">Movimientos</span>
+            </div>
+            <p className="text-sm muted">
+              No se ofrecen al registrar movimientos, pero su historial y sus presupuestos se conservan.
+            </p>
+            <Ledger label={`Categorías de ${KIND_NOUNS[panelKind]} archivadas`}>
+              {archived.map((category) => (
+                <CategoryRow
+                  key={category.id}
+                  category={category}
+                  onEdit={openEdit}
+                  onDelete={setDeleting}
+                />
+              ))}
+            </Ledger>
+          </section>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="page">
       <PageHeader
@@ -179,100 +264,41 @@ export default function CategoriasPage() {
           </>
         }
       >
-        <Tabs
-          idBase={tabsId}
-          label="Tipo de categoría"
-          value={kind}
-          onChange={setKind}
-          tabs={[
-            { id: 'expense', label: 'Gastos', badge: categories ? activeCount('expense') : undefined },
-            { id: 'income', label: 'Ingresos', badge: categories ? activeCount('income') : undefined },
-          ]}
-        />
+        {sideBySide ? null : (
+          <Tabs
+            idBase={tabsId}
+            label="Tipo de categoría"
+            value={kind}
+            onChange={setKind}
+            tabs={[
+              { id: 'expense', label: 'Gastos', badge: categories ? activeCount('expense') : undefined },
+              { id: 'income', label: 'Ingresos', badge: categories ? activeCount('income') : undefined },
+            ]}
+          />
+        )}
       </PageHeader>
 
-      {(['expense', 'income'] as const).map((panelKind) => {
-        const list = ofKind(panelKind);
-        const active = list.filter((category) => !category.archived);
-        const archived = list.filter((category) => category.archived);
-        return (
-          <TabPanel key={panelKind} idBase={tabsId} tabId={panelKind} active={kind === panelKind} className="stack stack--loose">
-            {categories === undefined ? (
-              <LoadingBlock shape="ledger" label="Cargando categorías…" />
-            ) : list.length === 0 ? (
-              <EmptyState
-                icon={Tags}
-                title={`Aún no hay categorías de ${KIND_NOUNS[panelKind]}`}
-                description="Crea la primera o recupera las categorías predeterminadas."
-                action={
-                  <Button variant="primary" iconLeft={<Plus aria-hidden />} onClick={openCreate}>
-                    Crear categoría
-                  </Button>
-                }
-                secondaryAction={
-                  <Button onClick={() => void restoreDefaults()} loading={restoring}>
-                    Restaurar predeterminadas
-                  </Button>
-                }
-              />
-            ) : (
-              <>
-                <section className="section">
-                  <div className="section-head">
-                    <h2>{KIND_TITLES[panelKind]} activas</h2>
-                    <span className="eyebrow">Movimientos</span>
-                  </div>
-                  {active.length === 0 ? (
-                    <EmptyState
-                      size="sm"
-                      headingLevel={3}
-                      title={`Todas las categorías de ${KIND_NOUNS[panelKind]} están archivadas`}
-                      description="Reactiva alguna o crea una nueva para poder clasificar movimientos."
-                      action={
-                        <Button variant="primary" onClick={openCreate}>
-                          Crear categoría
-                        </Button>
-                      }
-                    />
-                  ) : (
-                    <Ledger label={`Categorías de ${KIND_NOUNS[panelKind]} activas`}>
-                      {active.map((category) => (
-                        <CategoryRow
-                          key={category.id}
-                          category={category}
-                          onEdit={openEdit}
-                          onDelete={setDeleting}
-                        />
-                      ))}
-                    </Ledger>
-                  )}
-                </section>
-                {archived.length > 0 && (
-                  <section className="section">
-                    <div className="section-head">
-                      <h2>Archivadas</h2>
-                      <span className="eyebrow">Movimientos</span>
-                    </div>
-                    <p className="text-sm muted">
-                      No se ofrecen al registrar movimientos, pero su historial y sus presupuestos se conservan.
-                    </p>
-                    <Ledger label={`Categorías de ${KIND_NOUNS[panelKind]} archivadas`}>
-                      {archived.map((category) => (
-                        <CategoryRow
-                          key={category.id}
-                          category={category}
-                          onEdit={openEdit}
-                          onDelete={setDeleting}
-                        />
-                      ))}
-                    </Ledger>
-                  </section>
-                )}
-              </>
-            )}
+      {sideBySide ? (
+        <div className="categorias-columns">
+          {KINDS.map((panelKind) => (
+            <section key={panelKind} className="stack stack--loose" aria-label={KIND_TITLES[panelKind]}>
+              {renderKind(panelKind)}
+            </section>
+          ))}
+        </div>
+      ) : (
+        KINDS.map((panelKind) => (
+          <TabPanel
+            key={panelKind}
+            idBase={tabsId}
+            tabId={panelKind}
+            active={kind === panelKind}
+            className="stack stack--loose"
+          >
+            {renderKind(panelKind)}
           </TabPanel>
-        );
-      })}
+        ))
+      )}
 
       {form && (
         <CategoryDialog

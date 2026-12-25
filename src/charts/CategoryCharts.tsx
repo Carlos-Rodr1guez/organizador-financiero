@@ -125,14 +125,13 @@ export function CategoryBarChart(props: CategoryChartProps) {
       height={Math.max(120, rows.length * 34 + 36)}
       table={table}
     >
-      <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }}>
+      <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 32, bottom: 0, left: 0 }}>
         <CartesianGrid {...chart.grid} vertical horizontal={false} />
         <XAxis type="number" {...chart.axis} tickFormatter={money.axis} minTickGap={16} />
         <YAxis
           type="category"
           dataKey="label"
           {...chart.axis}
-          tick={{ ...chart.axis.tick, fontFamily: chart.fontFamily }}
           width="auto"
           interval={0}
         />

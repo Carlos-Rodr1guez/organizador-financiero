@@ -31,6 +31,7 @@ import {
   IconButton,
   Input,
   Ledger,
+  LedgerHeader,
   LedgerRow,
   LoadingBlock,
   Menu,
@@ -145,7 +146,7 @@ export function RecurringView({ onEditRule, onCreate }: RecurringViewProps) {
   };
 
   return (
-    <div className="stack stack--loose">
+    <div className="stack movs-view movs-recurring">
       <section className="section" aria-labelledby="movs-pendientes">
         <div className="section-head">
           <h2 id="movs-pendientes">Pendientes de registrar</h2>
@@ -170,7 +171,7 @@ export function RecurringView({ onEditRule, onCreate }: RecurringViewProps) {
               Nada se registra solo: confirma cada movimiento cuando haya ocurrido, u omítelo si esta vez no
               aplica.
             </p>
-            <Ledger label="Movimientos recurrentes pendientes">
+            <Ledger className="movs-due" label="Movimientos recurrentes pendientes">
               {due.map((item) => {
                 const { rule } = item;
                 const name = movementTitle(rule.template, lookups);
@@ -182,13 +183,12 @@ export function RecurringView({ onEditRule, onCreate }: RecurringViewProps) {
                     key={rule.id}
                     leading={<TemplateIcon template={rule.template} lookups={lookups} />}
                     title={name}
-                    meta={[
-                      `Del ${day(first)}`,
-                      extra > 0 ? `y ${extra}${item.hasMore ? '+' : ''} más` : null,
+                    details={[
+                      [`Del ${day(first)}`, extra > 0 ? `y ${extra}${item.hasMore ? '+' : ''} más` : null]
+                        .filter(Boolean)
+                        .join(' · '),
                       account?.name ?? 'Cuenta eliminada',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    ]}
                     amount={<TemplateAmount template={rule.template} lookups={lookups} />}
                     actions={
                       <>
@@ -268,72 +268,77 @@ export function RecurringView({ onEditRule, onCreate }: RecurringViewProps) {
             }
           />
         ) : (
-          <Ledger label="Movimientos programados">
-            {rules.map((rule) => {
-              const name = movementTitle(rule.template, lookups);
-              const finished = isFinished(rule);
-              const account = lookups.accounts.get(rule.template.accountId);
-              return (
-                <LedgerRow
-                  key={rule.id}
-                  muted={!rule.active}
-                  leading={<TemplateIcon template={rule.template} lookups={lookups} />}
-                  title={
-                    <>
-                      {name}{' '}
-                      {finished ? <Badge>Terminado</Badge> : !rule.active ? <Badge tone="warning">En pausa</Badge> : null}
-                    </>
-                  }
-                  meta={[
-                    describeFrequency(rule),
-                    finished
-                      ? `terminó el ${day(rule.endDate ?? rule.nextDate)}`
-                      : rule.active
-                        ? `próximo: ${day(rule.nextDate)}`
-                        : null,
-                    account?.name ?? 'Cuenta eliminada',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  amount={<TemplateAmount template={rule.template} lookups={lookups} />}
-                  onClick={() => onEditRule(rule)}
-                  actions={
-                    <Menu
-                      label={`Acciones de ${name}`}
-                      disabled={busyRule === rule.id}
-                      items={[
-                        ...(rule.active && !finished
-                          ? [
-                              {
-                                id: 'register',
-                                label: `Registrar ya el del ${day(rule.nextDate)}`,
-                                icon: <Check aria-hidden="true" />,
-                                onSelect: () => void registerNext(rule),
-                              },
-                            ]
-                          : []),
-                        {
-                          id: 'toggle',
-                          label: rule.active ? 'Pausar' : 'Reanudar',
-                          icon: rule.active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
-                          onSelect: () => void toggleActive(rule),
-                        },
-                        { id: 'edit', label: 'Editar', icon: <Pencil aria-hidden="true" />, onSelect: () => onEditRule(rule) },
-                        {
-                          id: 'delete',
-                          label: 'Eliminar',
-                          icon: <Trash2 aria-hidden="true" />,
-                          danger: true,
-                          separatorBefore: true,
-                          onSelect: () => setDeleting(rule),
-                        },
-                      ]}
-                    />
-                  }
-                />
-              );
-            })}
-          </Ledger>
+          <div className="movs-rules">
+            <LedgerHeader leading actions title="Descripción" details={['Programación', 'Cuenta']} amount="Importe" />
+            <Ledger label="Movimientos programados">
+              {rules.map((rule) => {
+                const name = movementTitle(rule.template, lookups);
+                const finished = isFinished(rule);
+                const account = lookups.accounts.get(rule.template.accountId);
+                return (
+                  <LedgerRow
+                    key={rule.id}
+                    muted={!rule.active}
+                    leading={<TemplateIcon template={rule.template} lookups={lookups} />}
+                    title={
+                      <>
+                        {name}{' '}
+                        {finished ? <Badge>Terminado</Badge> : !rule.active ? <Badge tone="warning">En pausa</Badge> : null}
+                      </>
+                    }
+                    details={[
+                      [
+                        describeFrequency(rule),
+                        finished
+                          ? `terminó el ${day(rule.endDate ?? rule.nextDate)}`
+                          : rule.active
+                            ? `próximo: ${day(rule.nextDate)}`
+                            : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · '),
+                      account?.name ?? 'Cuenta eliminada',
+                    ]}
+                    amount={<TemplateAmount template={rule.template} lookups={lookups} />}
+                    onClick={() => onEditRule(rule)}
+                    actions={
+                      <Menu
+                        label={`Acciones de ${name}`}
+                        disabled={busyRule === rule.id}
+                        items={[
+                          ...(rule.active && !finished
+                            ? [
+                                {
+                                  id: 'register',
+                                  label: `Registrar ya el del ${day(rule.nextDate)}`,
+                                  icon: <Check aria-hidden="true" />,
+                                  onSelect: () => void registerNext(rule),
+                                },
+                              ]
+                            : []),
+                          {
+                            id: 'toggle',
+                            label: rule.active ? 'Pausar' : 'Reanudar',
+                            icon: rule.active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />,
+                            onSelect: () => void toggleActive(rule),
+                          },
+                          { id: 'edit', label: 'Editar', icon: <Pencil aria-hidden="true" />, onSelect: () => onEditRule(rule) },
+                          {
+                            id: 'delete',
+                            label: 'Eliminar',
+                            icon: <Trash2 aria-hidden="true" />,
+                            danger: true,
+                            separatorBefore: true,
+                            onSelect: () => setDeleting(rule),
+                          },
+                        ]}
+                      />
+                    }
+                  />
+                );
+              })}
+            </Ledger>
+          </div>
         )}
       </section>
 

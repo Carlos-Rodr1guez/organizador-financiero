@@ -20,7 +20,7 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-/** Cabecera de página: título serif, contexto, acciones y regla de tinta. Una por página. */
+/** Cabecera de página: título, contexto y acciones. Una por página. */
 export function PageHeader({
   title,
   subtitle,

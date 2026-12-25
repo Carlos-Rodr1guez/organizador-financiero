@@ -1,10 +1,11 @@
-/* Página de reportes. Solo tokens; la estructura la dan las reglas del sistema. */
+/* Página de reportes. Solo tokens; las tarjetas las dan `.panel`, `Stat` y `Table`. */
 
+/* ── Barra de filtros: campos (radio 12, como en toda la app) y botones en píldora ── */
 .reportes-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
   width: 100%;
 }
 
@@ -51,6 +52,15 @@
   margin-bottom: var(--space-2);
 }
 
+/* ── Secciones ── */
+/* Título y controles: si no caben en una línea (dos selectores a 320px), los
+   controles bajan enteros en lugar de desbordar la tarjeta. */
+.reportes-section > .section-head {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--space-2);
+}
+
 .reportes-section__note {
   max-width: 44rem;
   margin: 0;
@@ -59,7 +69,7 @@
 /* Gráfico y lista con los mismos datos, lado a lado en escritorio. */
 .reportes-split {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
   align-items: start;
   min-width: 0;
 }
@@ -68,12 +78,6 @@
   min-width: 0;
 }
 
-@media (min-width: 900px) {
-  .reportes-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-8);
-  }
-}
 
 .reportes-category-cell {
   display: inline-flex;
@@ -83,6 +87,120 @@
 
 .reportes-print-only {
   display: none;
+}
+
+/* La barra de filtros es hermana de la cabecera (para poder pegarse arriba en
+   escritorio): este margen le devuelve la separación corta que tenía dentro. */
+.reportes > .reportes-filters {
+  margin-top: calc(var(--space-3) - var(--space-6));
+}
+
+/* Rejilla de secciones. En móvil es una columna con la separación de página. */
+.reportes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.reportes-grid > * {
+  min-width: 0;
+}
+
+/* ── Escritorio ─────────────────────────────────────────────────────────────
+   Solo en pantalla: al imprimir (también en apaisado o en papel grande) el
+   reporte sigue en una columna. */
+@media screen and (min-width: 900px) {
+  /* Cada sección es contenedor: el reparto interior depende de SU ancho (a
+     todo el ancho de la página o en media rejilla), no del de la ventana. */
+  .reportes-section {
+    container: reportes-section / inline-size;
+  }
+
+  .reportes-grid {
+    gap: var(--space-4);
+  }
+
+  /* Una sección sin tarjeta propia (título + tabla) pide más aire sobre su título. */
+  .reportes-grid > .section {
+    margin-top: var(--space-4);
+  }
+
+  .reportes-section__note {
+    max-width: 68ch;
+  }
+
+  /* Tabla corta de totales: no se estira de punta a punta en pantalla ancha. */
+  .reportes-totals {
+    max-width: 52rem;
+  }
+
+  /* En escritorio los campos no se estiran: periodo y fechas a su ancho,
+     y los botones de alcance a continuación, en la misma fila si caben. */
+  .reportes-filters > .ui-field {
+    flex: 0 1 13rem;
+  }
+}
+
+/* Barra de filtros pegada arriba al desplazar. Con poca altura de ventana
+   (portátil pequeño, ventana partida) no se pega: taparía demasiado. */
+@media screen and (min-width: 900px) and (min-height: 640px) {
+  .reportes > .reportes-filters {
+    position: sticky;
+    top: 0;
+    z-index: 5; /* sobre el contenido; por debajo de menús, diálogos y avisos */
+    margin-top: calc(var(--space-6) * -1);
+    padding-block: var(--space-3);
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+/* Dos columnas de tarjetas: «por mes» y «por categoría» comparten fila y
+   altura; patrimonio, flujo de caja y comparación van a todo el ancho.
+   Desde 1536px: por debajo, la tabla de datos de «por mes» (cuatro columnas
+   de importes, ~30rem) no cabe en media rejilla. */
+@media screen and (min-width: 1536px) {
+  .reportes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reportes-grid > * {
+    grid-column: 1 / -1;
+  }
+
+  .reportes-grid > .reportes-section--half {
+    grid-column: span 1;
+  }
+}
+
+@media screen {
+  /* Resumen: seis tarjetas iguales en dos filas de tres (la cifra principal
+     ya no se estira de punta a punta). */
+  @container ui-stat-group (min-width: 56rem) {
+    /* `min-content`: una cifra larga ensancha su columna antes que cortarse. */
+    .reportes .ui-stat-group__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    }
+  }
+
+  /* Gráfico y lista lado a lado cuando la sección es ancha. */
+  @container reportes-section (min-width: 44rem) {
+    .reportes-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+  }
+
+  /* El anillo necesita menos sitio que las barras: su lista (que hace de
+     leyenda) pasa a la derecha antes. */
+  @container reportes-section (min-width: 36rem) {
+    .reportes-split[data-view='anillo'] {
+      grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
 }
 
 .reportes-print-context {
@@ -113,26 +231,46 @@
   }
 
   /* Papel blanco y tinta negra aunque la app esté en tema oscuro: son los
-     únicos colores literales, porque en papel no hay tema que consultar. */
+     únicos colores literales, porque en papel no hay tema que consultar.
+     El lima no se lee sobre papel: los rellenos de acento pasan a tinta.
+     Los gráficos pintan con colores resueltos en JS: `useChartTheme` cambia a
+     esta misma paleta mientras se imprime (PRINT en src/ui/chartTheme.ts). */
   :root:has(.reportes) {
     color-scheme: light;
     --paper: #fff;
     --paper-raised: #fff;
     --paper-sunken: #fff;
+    --field: #fff;
+    --track: #ddd;
     --ink: #000;
     --ink-muted: #333;
     --ink-faint: #555;
     --rule: #bbb;
     --rule-strong: #777;
-    --rule-ink: #000;
-    --accent: #1f4d3a;
-    --positive: #1f6b4a;
-    --negative: #a63d2a;
-    --warning: #855c00;
+    --accent: #111;
+    --accent-hover: #111;
+    --accent-ink: #000;
+    --accent-edge: #000;
+    --on-accent: #fff;
+    --positive: #166534;
+    --negative: #b91c1c;
+    --on-negative: #fff;
+    --warning: #8a5a00;
+    --focus: #000;
     --accent-soft: #fff;
     --positive-soft: #fff;
     --negative-soft: #fff;
     --warning-soft: #fff;
+    --chart-1: #111312;
+    --chart-2: #c2410c;
+    --chart-3: #b45309;
+    --chart-4: #2563eb;
+    --chart-5: #7c3aed;
+    --chart-6: #0f766e;
+    --chart-7: #be185d;
+    --chart-8: #6b7280;
+    --chart-secondary: #8b9085;
+    --chart-grid: #ddd;
   }
 
   body:has(.reportes) {

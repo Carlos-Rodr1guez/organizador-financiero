@@ -1,10 +1,12 @@
+/* Mismo lenguaje que las pestañas y la navegación: grupo oscuro, opción activa en lima. */
 .ui-segmented {
   display: inline-flex;
+  gap: 2px;
   max-width: 100%;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  overflow: hidden;
+  padding: 3px;
+  background: var(--chrome-pill);
+  border: 1px solid var(--chrome-rule);
+  border-radius: var(--radius-pill);
 }
 
 .ui-segmented--full {
@@ -13,17 +15,19 @@
 }
 
 .ui-segmented__option {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   flex: 0 1 auto;
   min-width: 0;
-  min-height: calc(var(--control-h) - 2px);
+  min-height: calc(var(--control-h) - 8px);
   padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--chrome-ink-muted);
   white-space: nowrap;
   transition:
     background-color var(--dur-fast) ease,
@@ -35,19 +39,41 @@
   padding-inline: var(--space-2);
 }
 
+/* Área táctil de 44px aunque la píldora mida 36px (como las pestañas). */
+.ui-segmented__option::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
 .ui-segmented--sm .ui-segmented__option {
-  min-height: calc(var(--control-h-sm) - 2px);
+  min-height: calc(var(--control-h-sm) - 8px);
   padding-inline: var(--space-3);
 }
 
 @media (pointer: coarse) {
   .ui-segmented--sm .ui-segmented__option {
-    min-height: calc(var(--control-h) - 2px);
+    min-height: calc(var(--control-h) - 8px);
   }
 }
 
-.ui-segmented__option + .ui-segmented__option {
-  border-left: 1px solid var(--rule-strong);
+/* Por debajo de 360px tres opciones con icono no caben con el aire normal:
+   se aprieta el relleno y, en el grupo a todo el ancho, cada opción toma lo
+   que pide su texto en lugar de un tercio exacto. */
+@media (max-width: 359.98px) {
+  .ui-segmented__option {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .ui-segmented--sm .ui-segmented__option {
+    padding-inline: var(--space-2);
+  }
+
+  .ui-segmented--full .ui-segmented__option {
+    flex: 1 1 auto;
+    padding-inline: var(--space-1);
+  }
 }
 
 .ui-segmented__option > span {
@@ -59,29 +85,33 @@
   flex: none;
   width: 1rem;
   height: 1rem;
-  stroke-width: 1.6;
+  stroke-width: 2;
 }
 
 @media (hover: hover) {
   .ui-segmented__option:hover:not(:disabled, [aria-checked='true']) {
-    background: var(--paper-sunken);
-    color: var(--ink);
+    background: var(--chrome-hover);
+    color: var(--chrome-ink);
   }
 }
 
 .ui-segmented__option[aria-checked='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 .ui-segmented__option:disabled {
-  color: var(--ink-disabled);
+  color: var(--chrome-ink-disabled);
 }
 
 .ui-segmented__option:focus-visible {
-  outline-offset: -3px;
+  outline-color: var(--chrome-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-pill);
 }
 
 .ui-segmented__option[aria-checked='true']:focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--on-accent);
+  outline-offset: -4px;
 }

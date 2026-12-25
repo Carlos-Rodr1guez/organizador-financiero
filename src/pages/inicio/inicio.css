@@ -1,5 +1,10 @@
 /* Página de inicio. Solo tokens. */
 
+/* Las dos columnas son pilas de tarjetas: entre tarjetas hermanas, poco aire. */
+.cols-main-aside.inicio-layout {
+  gap: var(--space-4);
+}
+
 .inicio-chart {
   width: 100%;
   height: 16rem;
@@ -15,14 +20,26 @@
   padding-block: var(--space-3);
   color: var(--ink-muted);
   font-size: var(--text-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 
-/* ── Gasto por categoría: filas con una barra fina, como un libro con márgenes medidos ── */
+.inicio-details[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+/* ── Gasto por categoría: filas con una pista redondeada ── */
 .inicio-bars {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--rule);
+}
+
+.inicio-bars > li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.inicio-bars > li:last-child {
+  border-bottom: 0;
 }
 
 .inicio-bar {
@@ -30,8 +47,9 @@
   flex-direction: column;
   gap: var(--space-2);
   min-height: var(--control-h);
-  padding: var(--space-3) var(--space-1);
-  border-bottom: 1px solid var(--rule);
+  margin: 2px calc(var(--space-2) * -1);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-sm);
   color: inherit;
   text-decoration: none;
   transition: background-color var(--dur-fast) ease;
@@ -56,40 +74,53 @@
 }
 
 .inicio-bar__name {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .inicio-bar__track {
   display: block;
-  height: 3px;
-  background: var(--paper-sunken);
+  position: relative;
+  height: 0.375rem;
+  background: var(--track);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
+/* Mismo mecanismo que ProgressBar: relleno a todo el ancho que se desliza
+   (--progress de 0 a 1), para que el extremo quede redondo. */
 .inicio-bar__fill {
-  display: block;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   background: color-mix(in oklab, var(--ink) var(--swatch-lift), var(--swatch, var(--ink-muted)));
-  transform-origin: left center;
+  border-radius: var(--radius-pill);
+  transform: translateX(calc((var(--progress, 0) - 1) * 100%));
 }
 
 .inicio-total {
-  padding-top: var(--space-2);
+  padding-top: var(--space-3);
 }
 
 /* ── Presupuestos y metas ── */
 .inicio-meters {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--rule);
 }
 
 .inicio-meter {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-1);
+  padding-block: var(--space-3);
   border-bottom: 1px solid var(--rule);
+}
+
+.inicio-meter:first-child {
+  padding-top: 0;
+}
+
+.inicio-meter:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .inicio-meter__name {
@@ -97,5 +128,60 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* ── Escritorio: tablero ── */
+
+/* Resumen: cuando el grupo de cifras mide entre 50 y 80rem (ventanas de
+   ~1100 a ~1620px), el patrimonio va a la izquierda, a dos filas de alto, y
+   las tres cifras del mes a su derecha (ingresos y gastos arriba, ahorro
+   debajo). Por encima de 80rem `StatGroup` ya las pone en una sola fila; por
+   debajo, el patrimonio conserva su fila y las tres van debajo. */
+@container ui-stat-group (min-width: 50rem) and (max-width: 79.999rem) {
+  .inicio-summary .ui-stat-group__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .inicio-summary .ui-stat-group__list > .ui-stat {
+    min-width: 0;
+  }
+
+  .inicio-summary .ui-stat-group__list > .ui-stat--lg {
+    grid-row: span 2;
+    justify-content: center;
+  }
+
+  .inicio-summary .ui-stat-group__list > .ui-stat:last-child {
+    grid-column: span 2;
+  }
+
+  /* La cifra principal comparte fila: un punto menos para que no se parta. */
+  .inicio-summary .ui-stat--lg .ui-stat__value {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* Dos columnas también entre ~990 y 1099px de ventana (por debajo del corte
+   de `cols-main-aside`): depende del ancho real del tablero, no de la ventana. */
+@media (min-width: 900px) {
+  .inicio-board {
+    container: inicio-board / inline-size;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  @container inicio-board (min-width: 44rem) {
+    .cols-main-aside.inicio-layout {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+}
+
+@media (min-width: 1100px) {
+  .inicio-chart {
+    height: 20rem;
+  }
 }

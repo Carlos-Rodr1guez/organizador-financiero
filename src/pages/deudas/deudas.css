@@ -1,21 +1,14 @@
 /* Página de deudas. Solo tokens. */
 
+/* Una tarjeta por deuda (cada `li` es un `.panel`). */
 .deudas-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.deudas-item {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-block: var(--space-5);
-  border-bottom: 1px solid var(--rule);
-}
-
-.deudas-item:first-child {
-  padding-top: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .deudas-item--closed .deudas-item__name,
@@ -46,12 +39,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   line-height: var(--leading-snug);
 }
 
@@ -62,11 +55,13 @@
   margin-inline-start: auto;
 }
 
-/* Cifras clave: columnas separadas por reglas finas, sin cajas. */
+/* Cifras clave: rejilla de datos bajo un separador tenue, sin cajas. */
 .deudas-facts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
   margin: 0;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
 
@@ -75,14 +70,14 @@
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--rule);
 }
 
 .deudas-fact > dd {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .deudas-fact__note {
@@ -90,21 +85,32 @@
   color: var(--ink-muted);
 }
 
+/* Resumen de la simulación: mismas columnas, con la cifra un punto más grande. */
+.deudas-facts--figures > .deudas-fact > dd {
+  font-size: var(--text-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--tracking-tight);
+}
+
 @media (min-width: 640px) {
   .deudas-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-6);
   }
 }
 
-@media (min-width: 1100px) {
+/* Los datos se reparten según el ancho de la tarjeta (2 columnas en una
+   tarjeta de rejilla, 4 cuando ocupa todo el ancho), no el de la ventana. */
+@media (min-width: 900px) {
   .deudas-facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
+}
 
-  .deudas-fact {
-    border-bottom: 0;
-  }
+/* Pagos o amortización desplegados: separados del resto de la tarjeta. */
+.deudas-detail {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
 }
 
 .deudas-months {
@@ -126,5 +132,83 @@
 @media (prefers-reduced-motion: reduce) {
   .deudas-chevron {
     transition: none;
+  }
+}
+
+/* ── Escritorio: rejilla de tarjetas ── */
+@media (min-width: 900px) {
+  /* 2 columnas desde 1100px de ventana y 3 desde 1536px (abajo). Cada tarjeta
+     mide lo suyo: al desplegar pagos no se estiran las vecinas. */
+  .deudas-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  /* La tabla de amortización necesita sitio para seis columnas: la tarjeta
+     pasa a ocupar la fila entera mientras está abierta. */
+  .deudas-item--wide {
+    grid-column: 1 / -1;
+  }
+
+  .deudas-detail {
+    container: deudas-detail / inline-size;
+  }
+
+  .deudas-amortization__setup > p {
+    max-width: 68ch;
+  }
+
+  /* Botones fantasma: su texto se alinea con el contenido de la tarjeta o de
+     la sección (el relleno del botón los dejaba sangrados). */
+  .deudas-toggles > .ui-button {
+    padding-inline: var(--space-3);
+  }
+
+  .deudas-toggles > .ui-button:first-child {
+    margin-inline-start: calc(var(--space-3) * -1);
+  }
+
+  .deudas-toggles.cluster {
+    gap: var(--space-2);
+  }
+}
+
+/* Columnas explícitas: así se sabe en qué columna cae cada tarjeta y, cuando
+   una abre su amortización y baja de fila, las que se quedarían solas en la
+   fila anterior se ensanchan para no dejar un hueco. No se reordena nada. */
+@media (min-width: 1100px) and (max-width: 1535.98px) {
+  .deudas-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .deudas-item:nth-child(odd):has(+ .deudas-item--wide) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1536px) {
+  .deudas-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .deudas-item:nth-child(3n + 1):has(+ .deudas-item--wide) {
+    grid-column: 1 / -1;
+  }
+
+  .deudas-item:nth-child(3n + 2):has(+ .deudas-item--wide) {
+    grid-column: span 2;
+  }
+}
+
+/* Con la tarjeta a todo el ancho: ajustes y resumen a la izquierda, tabla a
+   la derecha (así sus filas no van de punta a punta). */
+@container deudas-detail (min-width: 66rem) {
+  .deudas-amortization {
+    display: grid;
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
   }
 }

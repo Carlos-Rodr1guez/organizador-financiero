@@ -21,10 +21,9 @@
   flex-direction: column;
   width: 100%;
   max-height: min(100%, 46rem);
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
   overflow: hidden;
   animation: ui-dialog-in var(--dur) var(--ease-out);
 }
@@ -51,8 +50,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex: none;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border-bottom: 1px solid var(--rule-ink);
+  padding: var(--space-3) var(--space-3) var(--space-2) var(--space-5);
 }
 
 .ui-dialog__title {
@@ -73,7 +71,7 @@
   gap: var(--space-4);
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -94,7 +92,7 @@
   flex: none;
   padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--rule);
-  background: var(--paper);
+  background: var(--paper-raised);
 }
 
 @keyframes ui-fade-in {
@@ -123,7 +121,6 @@
     height: 100%;
     border: 0;
     border-radius: 0;
-    box-shadow: none;
     animation-name: ui-dialog-in-full;
   }
 
@@ -133,7 +130,7 @@
   }
 
   .ui-dialog-layer--fullscreen .ui-dialog__body {
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-3) var(--space-4) var(--space-5);
   }
 
   .ui-dialog-layer--fullscreen .ui-dialog__footer {
@@ -152,6 +149,55 @@
 
   .ui-dialog-layer--center .ui-dialog__footer > * {
     width: 100%;
+  }
+}
+
+/* ── Escritorio: diálogo centrado de ancho cómodo, acciones abajo a la derecha ── */
+@media (min-width: 900px) {
+  .ui-dialog-layer {
+    padding: var(--space-8);
+  }
+
+  .ui-dialog {
+    max-height: min(100%, 52rem);
+  }
+
+  .ui-dialog--sm {
+    max-width: 28rem;
+  }
+
+  .ui-dialog--md {
+    max-width: 36rem;
+  }
+
+  .ui-dialog--lg {
+    max-width: 48rem;
+  }
+
+  .ui-dialog__header {
+    padding: var(--space-4) var(--space-4) var(--space-2) var(--space-6);
+  }
+
+  .ui-dialog__body {
+    padding: var(--space-3) var(--space-6) var(--space-6);
+  }
+
+  .ui-dialog__footer {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  /* Una acción secundaria suelta (p. ej. «Eliminar») puede ir a la izquierda:
+     márcala con `data-footer-start`. */
+  .ui-dialog__footer > [data-footer-start] {
+    margin-inline-end: auto;
+  }
+}
+
+/* Ventana de escritorio baja (portátil de 768–800px de alto): el diálogo
+   aprovecha más altura antes de tener que desplazar su contenido. */
+@media (min-width: 900px) and (max-height: 860px) {
+  .ui-dialog-layer {
+    padding-block: var(--space-4);
   }
 }
 

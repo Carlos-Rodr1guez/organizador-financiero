@@ -1,33 +1,38 @@
+/* Pista redondeada; relleno lima en oscuro y tinta en claro (el lima no
+   contrasta sobre blanco). Estados: cerca del tope = ámbar,
+   excedido = rojo, meta cumplida = verde. Acompáñala siempre de las cifras. */
 .ui-progress {
   position: relative;
   width: 100%;
   height: 0.5rem;
-  background: var(--paper-sunken);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-xs);
+  background: var(--track);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .ui-progress--sm {
-  height: 0.3125rem;
+  height: 0.375rem;
 }
 
+/* Relleno a todo el ancho que se desliza desde la izquierda: así su extremo
+   sigue siendo redondo a cualquier porcentaje (--progress va de 0 a 1). */
 .ui-progress__fill {
   position: absolute;
   inset: 0;
-  background: var(--accent);
-  transform-origin: left center;
+  background: var(--accent-ink);
+  border-radius: var(--radius-pill);
+  transform: translateX(calc((var(--progress, 0) - 1) * 100%));
   transition:
     transform var(--dur-slow) var(--ease-out),
     background-color var(--dur-fast) ease;
 }
 
-.ui-progress--warning .ui-progress__fill {
-  background: var(--warning);
+.ui-progress--empty .ui-progress__fill {
+  visibility: hidden;
 }
 
-.ui-progress--exceeded {
-  border-color: var(--negative);
+.ui-progress--warning .ui-progress__fill {
+  background: var(--warning);
 }
 
 .ui-progress--exceeded .ui-progress__fill {
@@ -44,5 +49,5 @@
   inset-block: 0;
   width: 2px;
   margin-inline-start: -1px;
-  background: var(--paper);
+  background: var(--paper-raised);
 }

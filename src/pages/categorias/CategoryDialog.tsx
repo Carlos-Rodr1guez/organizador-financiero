@@ -95,12 +95,12 @@ export function CategoryDialog({ category, defaultKind, onClose }: CategoryDialo
         </>
       }
     >
-      <div className="stack">
+      <div className="stack categorias-form">
         <div className="categorias-preview" aria-hidden="true">
           <CategoryIcon name={icon} color={color} size={24} />
-          <span className="serif text-lg truncate">{name.trim() || 'Nombre de la categoría'}</span>
+          <span className="categorias-preview__name truncate">{name.trim() || 'Nombre de la categoría'}</span>
         </div>
-        <Field label="Nombre" required error={nameError}>
+        <Field label="Nombre" required error={nameError} className="categorias-form__half">
           <Input
             value={name}
             onChange={(event) => {
@@ -114,6 +114,7 @@ export function CategoryDialog({ category, defaultKind, onClose }: CategoryDialo
         </Field>
         <Field
           label="Tipo"
+          className="categorias-form__half"
           hint={
             kindLocked && usageTotal > 0
               ? 'No se puede cambiar el tipo porque la categoría ya tiene movimientos, presupuestos o recurrentes.'

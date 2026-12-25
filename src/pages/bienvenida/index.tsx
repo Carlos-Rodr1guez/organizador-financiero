@@ -403,7 +403,7 @@ function Welcome() {
             </ol>
           </header>
 
-          <section className="bienvenida__step" aria-labelledby="bienvenida-paso">
+          <section className="panel bienvenida__step" aria-labelledby="bienvenida-paso">
             <p className="eyebrow">
               Paso {step + 1} de {STEPS.length}
             </p>

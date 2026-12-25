@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones de diseño del organizador</title>
+<meta name="claude:search" content="Tres direcciones de diseño oscuro para rehacer la apariencia del organizador financiero, cada una con una maqueta de la pantalla de inicio en tamaño celular. Compara un negro con acento lima, un azul medianoche geométrico y un carbón editorial con dorado. Incluye en qué plantilla se inspira cada una, ventajas, costos y una recomendación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: página utilitaria de comparación, de un solo tema (oscuro) porque compara diseños oscuros.
+   Tres columnas (maqueta de celular + ficha) que se apilan en móvil. */
+:root {
+  --bg: #0f1012;
+  --surface: #18191c;
+  --ink: #ececea;
+  --muted: #a0a3a9;
+  --line: #2e3035;
+  --mark: #9db8ff;
+  --font-body: 'Public Sans', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 1.75rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 0; }
+h3 { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 700; }
+p { margin: 0; }
+.lead { max-width: 65ch; color: var(--muted); }
+.note { font-size: .85rem; color: var(--muted); }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.option { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.option.rec { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
+.option header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tag { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mark); border: 1px solid var(--mark); border-radius: 99px; padding: 2px 10px; }
+.option ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: .92rem; }
+.option .from { font-size: .88rem; color: var(--muted); }
+.block { display: flex; flex-direction: column; gap: 6px; }
+.rec-box { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--mark); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; max-width: 75ch; }
+
+.phone { width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 600; border-radius: 28px; border: 8px solid #000; outline: 1px solid #3a3c41; overflow: hidden; position: relative; display: flex; flex-direction: column; font-size: 12px; line-height: 1.3; }
+.phone * { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; }
+.bars i { flex: 1; display: block; }
+.up { color: #6fdc8c; } .down { color: #ff8a7a; }
+
+/* D · Negro y lima */
+.d { background: #0c0d0c; color: #f1f3ee; font-family: 'Figtree', sans-serif; }
+.d .top { padding: 14px 14px 0; display: flex; justify-content: space-between; align-items: center; }
+.d .pill { background: #1c1e1b; color: #f1f3ee; border-radius: 99px; padding: 6px 12px; font-size: 11px; font-weight: 600; }
+.d .pill.l { background: #d4f56b; color: #0c0d0c; }
+.d .hero { margin: 12px 14px 0; border-radius: 18px; padding: 16px; background: repeating-linear-gradient(115deg, #d4f56b 0 6px, #c4e85a 6px 12px); color: #0c0d0c; display: flex; flex-direction: column; gap: 4px; }
+.d .hero span { font-size: 11px; font-weight: 600; }
+.d .hero b { font-size: 30px; font-weight: 500; letter-spacing: -.03em; }
+.d .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 14px 0; }
+.d .card, .d .panel { background: #161815; border: 1px solid #262925; border-radius: 14px; }
+.d .card { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.d .card span { color: #9aa095; font-size: 11px; }
+.d .card b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.d .panel { margin: 10px 14px 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.d .panel h4 { font-size: 12px; font-weight: 600; }
+.d .bars i { background: #3a3e37; border-radius: 4px 4px 0 0; } .d .bars i.o { background: #d4f56b; }
+.d .row { display: flex; justify-content: space-between; align-items: center; }
+.d .row span { color: #c9cdc4; }
+.d .track { height: 6px; background: #262925; border-radius: 99px; overflow: hidden; }
+.d .track i { display: block; height: 100%; background: #d4f56b; border-radius: 99px; }
+.d .track i.warn { background: #ffb454; }
+.d .nav { margin: auto 14px 12px; background: #1c1e1b; color: #9aa095; border-radius: 99px; display: flex; justify-content: space-around; padding: 10px 6px; font-size: 11px; font-weight: 500; }
+.d .nav b { color: #0c0d0c; background: #d4f56b; border-radius: 99px; padding: 2px 10px; margin: -2px 0; }
+
+/* E · Azul medianoche */
+.e { background: #0d1433; color: #eef0fb; font-family: 'Public Sans', sans-serif; }
+.e .top { padding: 14px 16px 10px; display: flex; justify-content: space-between; align-items: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.e .sq { border: 1.5px solid #5b7cff; color: #a9bbff; padding: 3px 8px; font-size: 11px; }
+.e .head { padding: 0 16px; display: flex; flex-direction: column; gap: 2px; }
+.e .lbl { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: 12px; color: #a9bbff; }
+.e .big { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 46px; line-height: .95; }
+.e .band { height: 34px; margin-top: 12px; background:
+  radial-gradient(circle at 17px 0, #0d1433 16px, transparent 17px) 0 0 / 34px 34px,
+  #3d63ff; }
+.e .tiles { display: grid; grid-template-columns: 1fr 1fr; background: #131c45; }
+.e .tile { padding: 10px 16px; border-bottom: 1.5px solid #2a3670; }
+.e .tile + .tile { border-left: 1.5px solid #2a3670; }
+.e .tile b { display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; }
+.e .body { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.e .bars i { background: #3d63ff; } .e .bars i.o { background: #ff7a4d; border-radius: 99px 99px 0 0; }
+.e .row { display: flex; justify-content: space-between; font-weight: 600; padding: 6px 0; border-bottom: 1.5px solid #2a3670; }
+.e .nav { margin: auto -16px 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1.5px solid #2a3670; font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: 12px; text-align: center; color: #a9bbff; }
+.e .nav span, .e .nav b { padding: 11px 0; }
+.e .nav b { background: #3d63ff; color: #fff; }
+
+/* F · Carbón editorial */
+.f { background: #1b1a18; color: #efe9dc; font-family: 'Public Sans', sans-serif; }
+.f .top { padding: 16px 18px 0; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #3a3731; padding-bottom: 10px; }
+.f .brand { font-family: 'Instrument Serif', serif; font-size: 18px; }
+.f .date { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #a79f8f; letter-spacing: .04em; }
+.f .head { padding: 16px 18px 0; display: flex; flex-direction: column; gap: 4px; }
+.f .lbl { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #a79f8f; }
+.f .big { font-family: 'Instrument Serif', serif; font-size: 44px; line-height: 1; color: #e7c27a; }
+.f .sub { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 15px; color: #cfc7b6; }
+.f .line { margin: 12px 18px 0; height: 62px; }
+.f .line svg { width: 100%; height: 100%; display: block; }
+.f .pair { margin: 10px 18px 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #3a3731; border-bottom: 1px solid #3a3731; }
+.f .pair div { padding: 9px 0; display: flex; flex-direction: column; gap: 2px; }
+.f .pair div + div { border-left: 1px solid #3a3731; padding-left: 14px; }
+.f .pair b { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 15px; }
+.f .list { margin: 4px 18px 0; }
+.f .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2c2a26; }
+.f .row span:last-child { font-family: 'JetBrains Mono', monospace; }
+.f .nav { margin-top: auto; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #3a3731; font-size: 11px; color: #a79f8f; }
+.f .nav b { color: #e7c27a; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="block">
+    <h1>Tres direcciones oscuras para rediseñar el organizador</h1>
+    <p class="lead">Cada maqueta muestra la misma pantalla de Inicio en un celular, con cifras de ejemplo. Elige una y la aplico a toda la app: colores, tipografías, botones y gráficos. El funcionamiento no cambia.</p>
+  </div>
+
+  <div class="options">
+    <section class="option rec">
+      <header><h2>D · Negro y lima</h2><span class="tag">Recomendada</span></header>
+      <div class="phone d" role="img" aria-label="Maqueta D: fondo negro, tarjeta superior lima con el patrimonio, tarjetas gris oscuro redondeadas y barra de navegación en píldora con el botón activo en lima.">
+        <div class="top"><span class="pill">Organizador</span><span class="pill l">+ Nuevo</span></div>
+        <div class="hero"><span>Patrimonio neto · dic 2026</span><b class="num">S/ 12,480.00</b></div>
+        <div class="cards">
+          <div class="card"><span>Ingresos</span><b class="num up">S/ 8,500</b></div>
+          <div class="card"><span>Gastos</span><b class="num">S/ 5,120</b></div>
+        </div>
+        <div class="panel">
+          <h4>Últimos 4 meses</h4>
+          <div class="bars"><i style="height:60%"></i><i class="o" style="height:45%"></i><i style="height:62%"></i><i class="o" style="height:50%"></i><i style="height:60%"></i><i class="o" style="height:82%"></i><i style="height:62%"></i><i class="o" style="height:38%"></i></div>
+        </div>
+        <div class="panel">
+          <div class="row"><h4>Supermercado</h4><span class="num">1,481 de 1,500</span></div>
+          <div class="track"><i class="warn" style="width:98%"></i></div>
+          <div class="row"><h4>Ocio</h4><span class="num">210 de 500</span></div>
+          <div class="track"><i style="width:42%"></i></div>
+        </div>
+        <div class="nav"><b>Inicio</b><span>Movim.</span><span>Cuentas</span><span>Más</span></div>
+      </div>
+      <p class="from">La versión oscura de la opción B, inspirada en «Contador asesor financiero (Elegante)» de Wix.</p>
+      <div class="block"><h3>A favor</h3><ul><li>Moderna y muy legible: tarjetas claras de leer y botones grandes.</li><li>El lima marca qué se puede tocar; verde, ámbar y rojo quedan para indicar cómo vas.</li><li>Ahorra batería en pantallas OLED.</li></ul></div>
+      <div class="block"><h3>En contra</h3><ul><li>Negro con un acento ácido es una combinación muy vista.</li></ul></div>
+    </section>
+
+    <section class="option">
+      <header><h2>E · Azul medianoche</h2></header>
+      <div class="phone e" role="img" aria-label="Maqueta E: fondo azul marino muy oscuro, titulares condensados en mayúsculas, franja azul eléctrico con semicírculos y barras azules y naranjas.">
+        <div class="top"><span>Organizador</span><span class="sq">Dic 2026</span></div>
+        <div class="head"><p class="lbl">Patrimonio neto</p><p class="big num">S/ 12,480</p></div>
+        <div class="band"></div>
+        <div class="tiles">
+          <div class="tile"><span class="lbl">Ingresos</span><b class="num">S/ 8,500</b></div>
+          <div class="tile"><span class="lbl">Gastos</span><b class="num">S/ 5,120</b></div>
+        </div>
+        <div class="body">
+          <div class="bars"><i style="height:60%"></i><i class="o" style="height:45%"></i><i style="height:62%"></i><i class="o" style="height:50%"></i><i style="height:60%"></i><i class="o" style="height:82%"></i><i style="height:62%"></i><i class="o" style="height:38%"></i></div>
+          <div>
+            <div class="row"><span>Supermercado</span><span class="num">S/ 1,481</span></div>
+            <div class="row"><span>Vivienda</span><span class="num">S/ 1,200</span></div>
+            <div class="row"><span>Transporte</span><span class="num">S/ 340</span></div>
+          </div>
+          <div class="nav"><b>Inicio</b><span>Movim.</span><span>Cuentas</span><span>Más</span></div>
+        </div>
+      </div>
+      <p class="from">La versión oscura de la opción C, inspirada en «Agencia de seguros de vida (Abstracto)» de Wix.</p>
+      <div class="block"><h3>A favor</h3><ul><li>Oscuro sin ser negro: el azul le da un tono propio y más cálido.</li><li>Las franjas geométricas y el naranja le dan identidad.</li></ul></div>
+      <div class="block"><h3>En contra</h3><ul><li>Las mayúsculas condensadas se leen peor en textos largos.</li><li>El naranja de los gráficos compite con el rojo de las pérdidas; hay que cuidar esa diferencia.</li></ul></div>
+    </section>
+
+    <section class="option">
+      <header><h2>F · Carbón editorial</h2></header>
+      <div class="phone f" role="img" aria-label="Maqueta F: fondo carbón cálido, cifra de patrimonio en letra con serifa dorada, una línea fina de evolución y filas separadas por reglas delgadas.">
+        <div class="top"><span class="brand">Organizador</span><span class="date">DIC 2026</span></div>
+        <div class="head">
+          <p class="lbl">Patrimonio neto</p>
+          <p class="big num">S/ 12,480</p>
+          <p class="sub">Sube S/ 3,380 este mes</p>
+        </div>
+        <div class="line"><svg viewBox="0 0 264 62" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#e7c27a" stroke-width="1.5" points="0,50 30,46 60,48 90,38 120,40 150,28 180,31 210,18 240,20 264,8"/><line x1="0" y1="61" x2="264" y2="61" stroke="#3a3731"/></svg></div>
+        <div class="pair">
+          <div><span class="lbl">Ingresos</span><b class="num">8,500.00</b></div>
+          <div><span class="lbl">Gastos</span><b class="num">5,120.00</b></div>
+        </div>
+        <div class="list">
+          <div class="row"><span>Supermercado</span><span class="num">1,481.00</span></div>
+          <div class="row"><span>Vivienda</span><span class="num">1,200.00</span></div>
+          <div class="row"><span>Transporte</span><span class="num">340.00</span></div>
+        </div>
+        <div class="nav"><b>Inicio</b><span>Movim.</span><span>Cuentas</span><span>Más</span></div>
+      </div>
+      <p class="from">Inspirada en «Empresa de consultoría financiera (Editorial)» de Wix: fondo negro, letra con serifa y una línea fina.</p>
+      <div class="block"><h3>A favor</h3><ul><li>La más sobria y elegante; se siente a informe financiero.</li><li>Sin cajas: mucho contenido en poco espacio.</li></ul></div>
+      <div class="block"><h3>En contra</h3><ul><li>Es la más parecida al diseño actual: cambia el tono, no la estructura.</li><li>Los botones destacan menos; cuesta más ver qué se puede tocar.</li></ul></div>
+    </section>
+  </div>
+
+  <div class="rec-box">
+    <h2>Mi recomendación: D</h2>
+    <p>Es el cambio más claro respecto a lo que tienes hoy y la más cómoda para cargar y leer números en el celular. Si quieres oscuro pero con color, E. Si te gusta el aire del diseño actual y solo quieres refinarlo, F.</p>
+    <p class="note">Las opciones claras A, B y C siguen disponibles como imágenes en la carpeta del proyecto.</p>
+  </div>
+</div>
+</body>
+</html>

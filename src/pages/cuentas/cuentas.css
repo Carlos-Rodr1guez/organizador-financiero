@@ -32,7 +32,6 @@
 
 /* Fechas dentro de una cifra de resumen: mismo peso que un importe, sin ser dinero. */
 .cuentas-stat-date {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
 }
@@ -41,6 +40,7 @@
   padding-block: var(--space-3);
   color: var(--ink-muted);
   font-size: var(--text-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -48,13 +48,96 @@
   margin-bottom: var(--space-2);
 }
 
+/* Acción dentro de un aviso: enlace subrayado con el acento como texto. */
 .cuentas-inline-action {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-ink);
   font: inherit;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.15em;
   cursor: pointer;
+}
+
+/* Detalle: el gráfico y los movimientos son dos bloques de página. La rejilla
+   conserva entre ellos la separación de `.page` a cualquier ancho; desde
+   1100px (`grid-12`) van lado a lado: gráfico y cifras del periodo a la
+   izquierda (acompañan al desplazarse) y movimientos a la derecha. */
+.grid-12.cuentas-detail {
+  gap: var(--space-6);
+}
+
+/* ── Escritorio ── */
+@media (min-width: 900px) {
+  /* Tarjetas por tipo de cuenta en rejilla: dos columnas desde ~1000px de
+     ventana y tres en pantallas anchas. Cada tarjeta ocupa su celda aunque
+     sobre sitio: las filas no se estiran de punta a punta. */
+  .cuentas-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+    align-items: start;
+    gap: var(--space-5) var(--space-4);
+  }
+
+  .cuentas-groups > * {
+    min-width: 0;
+  }
+
+  .cuentas-groups > .ui-ledger-group + .ui-ledger-group {
+    margin-top: 0;
+  }
+
+  /* Título del gráfico y selector de periodo en la misma fila. */
+  .section.cuentas-evolution {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .cuentas-evolution > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cuentas-chart {
+    height: 21rem;
+  }
+
+  /* Cifras del periodo (variación, mínimo, máximo): siempre las tres en una
+     fila bajo el gráfico, compactas, en vez de dos y una huérfana. */
+  .cuentas-evolution .ui-stat-group__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cuentas-evolution .ui-stat-group__list > .ui-stat {
+    min-width: 0;
+    padding-inline: var(--space-4);
+  }
+
+  .cuentas-evolution .ui-stat__value {
+    font-size: var(--text-md);
+  }
+}
+
+/* Resumen de patrimonio: con el grupo entre 50 y 80rem, las tres cifras en
+   una fila (la principal algo más ancha). Por encima ya lo hace `StatGroup`. */
+@container ui-stat-group (min-width: 50rem) and (max-width: 79.999rem) {
+  .cuentas-summary .ui-stat-group__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .cuentas-summary .ui-stat-group__list > .ui-stat {
+    min-width: 0;
+    justify-content: center;
+  }
+
+  /* La cifra principal comparte fila: un punto menos para que no se parta. */
+  .cuentas-summary .ui-stat--lg .ui-stat__value {
+    font-size: var(--text-3xl);
+  }
 }

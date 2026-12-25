@@ -33,6 +33,9 @@ export interface IncomeExpenseBarChartProps {
   tableDefaultOpen?: boolean;
 }
 
+/** Alto en escritorio cuando el gráfico ocupa una fila ancha (si no se fija `height`). */
+const WIDE_HEIGHT = 320;
+
 const DEFAULT_EMPTY: ChartEmpty = {
   icon: BarChart3,
   title: 'Sin ingresos ni gastos en este periodo',
@@ -44,8 +47,8 @@ const EXPENSE = 'Gastos';
 
 /**
  * Barras agrupadas de ingresos y gastos por periodo. Los gastos llevan además
- * una trama diagonal: el verde y el teja se parecen para quien no distingue
- * rojo de verde, así que la serie nunca depende solo del color.
+ * una trama diagonal: el verde y el rojo coral se parecen para quien no
+ * distingue rojo de verde, así que la serie nunca depende solo del color.
  */
 export function IncomeExpenseBarChart({
   points,
@@ -54,7 +57,7 @@ export function IncomeExpenseBarChart({
   periodHeader = 'Mes',
   summary,
   empty = DEFAULT_EMPTY,
-  height = 280,
+  height,
   tableDefaultOpen,
 }: IncomeExpenseBarChartProps) {
   const chart = useChartTheme();
@@ -94,7 +97,8 @@ export function IncomeExpenseBarChart({
       summary={summary}
       isEmpty={isEmpty}
       empty={empty}
-      height={height}
+      height={height ?? 280}
+      wideHeight={height ?? WIDE_HEIGHT}
       tableDefaultOpen={tableDefaultOpen}
       legend={
         <ChartLegend
@@ -114,7 +118,7 @@ export function IncomeExpenseBarChart({
         />
       }
     >
-      <BarChart data={[...points]} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={2}>
+      <BarChart data={[...points]} margin={{ top: 8, right: 28, bottom: 0, left: 0 }} barGap={2}>
         <defs>
           <pattern
             id={patternId}

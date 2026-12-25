@@ -23,12 +23,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   background: var(--paper-raised);
   color: var(--ink);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius-lg);
   pointer-events: auto;
   animation: ui-toast-in-top var(--dur) var(--ease-out);
 }
@@ -38,7 +37,7 @@
   width: 1.125rem;
   height: 1.125rem;
   margin-top: 0.125rem;
-  stroke-width: 1.6;
+  stroke-width: 2;
 }
 
 /* El tono se marca con el color del borde y del icono. */
@@ -67,7 +66,7 @@
 }
 
 .ui-toast--info {
-  border-color: var(--ink);
+  border-color: var(--rule-strong);
 }
 
 .ui-toast__text {
@@ -93,7 +92,7 @@
   position: relative;
   flex: none;
   color: inherit;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
 .ui-toast__action {
@@ -148,6 +147,10 @@
     bottom: 0;
     justify-content: flex-end;
     padding: 0 var(--space-6) var(--space-6);
+  }
+
+  .ui-toasts__list {
+    max-width: 24rem;
   }
 
   .ui-toast {

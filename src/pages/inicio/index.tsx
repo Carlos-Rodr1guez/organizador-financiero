@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -15,7 +15,8 @@ import {
   Wallet,
   WalletCards,
 } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartLegend, ChartTooltip } from '@/charts';
 import { DEBT_DIRECTION_LABELS } from '@/domain/constants';
 import type { ISODate, Transaction, YearMonth } from '@/domain/types';
 import { TransactionForm, TransactionRow, movementTitle, useLookups, type Lookups } from '@/features/movimientos';
@@ -115,12 +116,10 @@ interface BlockProps {
 
 function Block({ id, title, to, linkLabel, children }: BlockProps) {
   return (
-    <section className="section" aria-labelledby={id}>
+    <section className="panel" aria-labelledby={id}>
       <div className="section-head">
         <h2 id={id}>{title}</h2>
-        <Link to={to} className="text-sm">
-          {linkLabel}
-        </Link>
+        <Link to={to}>{linkLabel}</Link>
       </div>
       {children}
     </section>
@@ -165,16 +164,18 @@ export default function InicioPage() {
       ) : (
         <>
           <Summary month={month} asOf={asOf} monthName={monthName} />
-          <div className="cols-main-aside">
-            <div className="stack stack--loose">
-              <MonthlyChart month={month} />
-              <CategorySpending month={month} monthName={monthName} />
-              <RecentTransactions today={today} onCreate={() => setCreating(true)} />
-            </div>
-            <div className="stack stack--loose">
-              <BudgetStatusBlock month={month} monthName={monthName} />
-              <Upcoming today={today} />
-              <Goals />
+          <div className="inicio-board">
+            <div className="cols-main-aside inicio-layout">
+              <div className="stack">
+                <MonthlyChart month={month} />
+                <CategorySpending month={month} monthName={monthName} />
+                <RecentTransactions today={today} onCreate={() => setCreating(true)} />
+              </div>
+              <div className="stack">
+                <BudgetStatusBlock month={month} monthName={monthName} />
+                <Upcoming today={today} />
+                <Goals />
+              </div>
             </div>
           </div>
         </>
@@ -200,10 +201,11 @@ function Summary({ month, asOf, monthName }: { month: YearMonth; asOf: ISODate; 
   const missing = [...new Set([...netWorth.missingRates, ...comparison.missingRates])].sort();
 
   return (
-    <section className="section" aria-label={`Resumen de ${monthName}`}>
+    <section className="section inicio-summary" aria-label={`Resumen de ${monthName}`}>
       <StatGroup label={`Resumen de ${monthName}`}>
         <Stat
           size="lg"
+          tone="hero"
           label="Patrimonio neto"
           value={<Money amount={netWorth.net} currency={netWorth.currency} tone={netWorth.net < 0 ? 'negative' : 'neutral'} />}
           hint={
@@ -274,6 +276,7 @@ function Summary({ month, asOf, monthName }: { month: YearMonth; asOf: ISODate; 
 function MonthlyChart({ month }: { month: YearMonth }) {
   const { locale } = useFormat();
   const chart = useChartTheme();
+  const patternId = `inicio-trama-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const series = useReportMonthlySeries({
     range: { from: monthRange(addMonthsToMonth(month, -5)).from, to: monthRange(month).to },
   });
@@ -297,6 +300,14 @@ function MonthlyChart({ month }: { month: YearMonth }) {
         />
       ) : (
         <>
+          {/* Mismo lenguaje que el gráfico de Reportes: los gastos llevan trama
+              diagonal, así las dos series se distinguen también sin color. */}
+          <ChartLegend
+            items={[
+              { label: 'Ingresos', color: chart.colors.positive },
+              { label: 'Gastos', color: chart.colors.negative, hatched: true },
+            ]}
+          />
           <ErrorBoundary>
             <div className="inicio-chart">
               <ResponsiveContainer width="100%" height="100%">
@@ -306,16 +317,38 @@ function MonthlyChart({ month }: { month: YearMonth }) {
                     income: point.income,
                     expense: point.expense,
                   }))}
-                  margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+                  margin={{ top: 8, right: 28, bottom: 0, left: 0 }}
                   barGap={2}
                 >
+                  <defs>
+                    <pattern id={patternId} width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width={5} height={5} fill={chart.colors.negative} fillOpacity={0.28} />
+                      <rect width={2} height={5} fill={chart.colors.negative} />
+                    </pattern>
+                  </defs>
                   <CartesianGrid {...chart.grid} />
                   <XAxis dataKey="label" {...chart.axis} />
-                  <YAxis {...chart.axis} width={76} tickFormatter={(value: number) => money(value, true)} />
-                  <Tooltip {...chart.tooltip} formatter={(value) => money(Number(value))} />
-                  <Legend {...chart.legend} />
+                  <YAxis {...chart.axis} width={96} tickFormatter={(value: number) => money(value, true)} />
+                  <Tooltip
+                    cursor={chart.tooltip.cursor}
+                    isAnimationActive={false}
+                    content={(props) => (
+                      <ChartTooltip
+                        {...props}
+                        formatValue={(value) => money(Number(value))}
+                        colors={{ Gastos: chart.colors.negative }}
+                      />
+                    )}
+                  />
                   <Bar dataKey="income" name="Ingresos" fill={chart.colors.positive} {...chart.bar} />
-                  <Bar dataKey="expense" name="Gastos" fill={chart.colors.negative} {...chart.bar} />
+                  <Bar
+                    dataKey="expense"
+                    name="Gastos"
+                    fill={`url(#${patternId})`}
+                    stroke={chart.colors.negative}
+                    strokeWidth={1}
+                    {...chart.bar}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -405,7 +438,7 @@ function CategorySpending({ month, monthName }: { month: YearMonth; monthName: s
                       style={
                         {
                           '--swatch': slice.color,
-                          transform: `scaleX(${largest > 0 ? slice.amount / largest : 0})`,
+                          '--progress': largest > 0 ? slice.amount / largest : 0,
                         } as CSSProperties
                       }
                     />
@@ -422,7 +455,7 @@ function CategorySpending({ month, monthName }: { month: YearMonth; monthName: s
               <Money amount={restAmount} currency={breakdown.currency} />
             </p>
           )}
-          <p className="split rule-ink-top inicio-total">
+          <p className="split rule-top inicio-total">
             <span className="eyebrow">Total gastado</span>
             <Money amount={breakdown.total} currency={breakdown.currency} strong />
           </p>

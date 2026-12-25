@@ -1,4 +1,11 @@
-/* Gráficos: marco, leyenda y tabla alternativa. Solo tokens. */
+/* Gráficos: marco, leyenda, tooltip y tabla alternativa. Solo tokens.
+   El marco no es tarjeta: va dentro de un `.panel`, que es quien pone el borde. */
+
+/* Envoltorio del marco: solo existe para ser el contenedor de las consultas
+   de escritorio (ver abajo). */
+.chart-frame-box {
+  min-width: 0;
+}
 
 .chart-frame {
   display: flex;
@@ -12,6 +19,7 @@
   position: relative;
   width: 100%;
   min-width: 0;
+  height: var(--chart-h);
 }
 
 /* Recharts pone foco en el lienzo al pulsar; el nombre accesible lo da el marco. */
@@ -24,6 +32,7 @@
 .chart-frame__plot .recharts-wrapper:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .chart-frame__failed {
@@ -37,12 +46,15 @@
   color: var(--ink-muted);
 }
 
+/* Tabla alternativa: dentro del mismo panel, tras un separador tenue. */
 .chart-frame__data {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
   min-width: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
 }
 
 .chart-frame__toggle {
@@ -58,14 +70,16 @@
   display: none;
 }
 
+/* ── Leyenda ── */
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-2) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
@@ -75,16 +89,20 @@
   gap: var(--space-2);
 }
 
+/* La muestra lleva un filo algo más oscuro que su color: así el lima de la
+   serie secundaria también se distingue sobre la tarjeta blanca. */
 .chart-legend__swatch {
   flex: none;
+  box-sizing: border-box;
   width: 0.75rem;
   height: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 60%, var(--ink));
   border-radius: var(--radius-xs);
   background: currentColor;
 }
 
 .chart-legend__swatch[data-hatched] {
-  border: 1px solid currentColor;
+  border-color: currentColor;
   background: repeating-linear-gradient(
     45deg,
     currentColor 0 1.5px,
@@ -95,15 +113,16 @@
 .chart-legend__swatch[data-line] {
   width: 1rem;
   height: 2px;
-  border-radius: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
 }
 
-/* Tooltip propio: misma caja que el tema de gráficos, con filas alineadas. */
+/* ── Tooltip propio: capa flotante separada por borde, sin sombra ── */
 .chart-tooltip {
   min-width: 10rem;
   max-width: 18rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-md);
   background: var(--paper-raised);
   color: var(--ink);
@@ -138,10 +157,61 @@
 
 .chart-tooltip__value {
   margin: 0;
-  font-family: var(--font-mono);
+  font-weight: 500;
   font-variant-numeric: tabular-nums lining-nums;
   text-align: end;
   white-space: nowrap;
+}
+
+/* ── Escritorio ──
+   El marco es contenedor: lo que cambia depende de SU ancho, no del de la
+   ventana (el mismo gráfico puede ir a todo el ancho o en media rejilla).
+   Solo en pantalla: al imprimir todo queda en una columna. */
+@media screen and (min-width: 900px) {
+  .chart-frame-box {
+    container: chart-frame / inline-size;
+  }
+
+  .chart-legend {
+    font-size: var(--text-sm);
+  }
+
+  .chart-frame__summary {
+    max-width: 68ch;
+  }
+}
+
+@media screen {
+  @container chart-frame (min-width: 56rem) {
+    .chart-frame__plot {
+      height: var(--chart-h-wide, var(--chart-h));
+    }
+  }
+
+  /* `tableSide`: gráfico a la izquierda y su tabla de datos a la derecha. La
+     tabla ocupa todas las filas; el DOM sigue siendo leyenda, gráfico, resumen
+     y tabla. Desde 70rem: una tabla de cinco columnas necesita ~36rem. */
+  @container chart-frame (min-width: 70rem) {
+    .chart-frame--side {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--space-8);
+      align-items: start;
+    }
+
+    .chart-frame--side > * {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .chart-frame--side > .chart-frame__data {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
 }
 
 @media print {

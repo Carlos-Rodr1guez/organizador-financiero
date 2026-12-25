@@ -287,7 +287,7 @@ function AccountDetail({ account }: { account: Account }) {
               {isCard && card && <CardStats card={card} locale={locale} />}
             </StatGroup>
             {isCard && card && card.creditLimit !== null && (
-              <div className="stack stack--tight">
+              <div className="panel">
                 <ProgressBar value={card.debt} max={card.creditLimit} label="Uso de la línea de crédito" />
                 <p className="split text-sm muted">
                   <span>
@@ -316,88 +316,90 @@ function AccountDetail({ account }: { account: Account }) {
         )}
       </section>
 
-      <section className="section" aria-labelledby="cuenta-evolucion">
-        <div className="section-head">
-          <h2 id="cuenta-evolucion">Evolución del saldo</h2>
-        </div>
-        <SegmentedControl label="Periodo del gráfico" options={SPAN_OPTIONS} value={span} onChange={setSpan} />
-        {series === undefined ? (
-          <LoadingBlock shape="text" rows={6} />
-        ) : transactions && transactions.length === 0 ? (
-          <EmptyState
-            icon={ReceiptText}
-            size="sm"
-            headingLevel={3}
-            title="Sin movimientos todavía"
-            description="El saldo se dibuja a partir de los movimientos de la cuenta."
-            action={
-              account.archived ? undefined : (
-                <Button variant="primary" iconLeft={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
-                  Nuevo movimiento
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <ErrorBoundary>
-            <BalanceChart account={account} points={series} />
-          </ErrorBoundary>
-        )}
-      </section>
-
-      <section className="section" aria-labelledby="cuenta-movimientos">
-        <div className="section-head">
-          <h2 id="cuenta-movimientos">Movimientos</h2>
-          {transactions && transactions.length > 0 && (
-            <Link to={ledgerPath({ accountIds: [account.id], period: 'all' })}>Ver en el libro</Link>
+      <div className="grid-12 cuentas-detail">
+        <section className="section col-7 aside-sticky cuentas-evolution" aria-labelledby="cuenta-evolucion">
+          <div className="section-head">
+            <h2 id="cuenta-evolucion">Evolución del saldo</h2>
+          </div>
+          <SegmentedControl label="Periodo del gráfico" options={SPAN_OPTIONS} value={span} onChange={setSpan} />
+          {series === undefined ? (
+            <LoadingBlock shape="text" rows={6} />
+          ) : transactions && transactions.length === 0 ? (
+            <EmptyState
+              icon={ReceiptText}
+              size="sm"
+              headingLevel={3}
+              title="Sin movimientos todavía"
+              description="El saldo se dibuja a partir de los movimientos de la cuenta."
+              action={
+                account.archived ? undefined : (
+                  <Button variant="primary" iconLeft={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
+                    Nuevo movimiento
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <ErrorBoundary>
+              <BalanceChart account={account} points={series} />
+            </ErrorBoundary>
           )}
-        </div>
-        {!transactions || !lookups ? (
-          <LoadingBlock shape="ledger" />
-        ) : transactions.length === 0 ? (
-          <EmptyState
-            icon={ReceiptText}
-            size="sm"
-            headingLevel={3}
-            title="Esta cuenta no tiene movimientos"
-            description="Registra un ingreso, un gasto o una transferencia para verlo aquí."
-            action={
-              account.archived ? undefined : (
-                <Button iconLeft={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
-                  Nuevo movimiento
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <>
-            <Ledger label={`Movimientos de ${account.name}`}>
-              {transactions.slice(0, limit).map((tx) => (
-                <TransactionRow
-                  key={tx.id}
-                  transaction={tx}
-                  lookups={lookups}
-                  perspectiveAccountId={account.id}
-                  showDate
-                  onClick={() => setEditing(tx)}
-                />
-              ))}
-            </Ledger>
-            <div className="cluster cluster--between">
-              <p className="text-sm muted" role="status">
-                {transactions.length > limit
-                  ? `Mostrando ${limit} de ${transactions.length} movimientos`
-                  : transactions.length === 1
-                    ? '1 movimiento'
-                    : `${transactions.length} movimientos`}
-              </p>
-              {transactions.length > limit && (
-                <Button onClick={() => setLimit((current) => current + PAGE_SIZE)}>Mostrar más</Button>
-              )}
-            </div>
-          </>
-        )}
-      </section>
+        </section>
+
+        <section className="section col-5" aria-labelledby="cuenta-movimientos">
+          <div className="section-head">
+            <h2 id="cuenta-movimientos">Movimientos</h2>
+            {transactions && transactions.length > 0 && (
+              <Link to={ledgerPath({ accountIds: [account.id], period: 'all' })}>Ver en el libro</Link>
+            )}
+          </div>
+          {!transactions || !lookups ? (
+            <LoadingBlock shape="ledger" />
+          ) : transactions.length === 0 ? (
+            <EmptyState
+              icon={ReceiptText}
+              size="sm"
+              headingLevel={3}
+              title="Esta cuenta no tiene movimientos"
+              description="Registra un ingreso, un gasto o una transferencia para verlo aquí."
+              action={
+                account.archived ? undefined : (
+                  <Button iconLeft={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
+                    Nuevo movimiento
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <>
+              <Ledger label={`Movimientos de ${account.name}`}>
+                {transactions.slice(0, limit).map((tx) => (
+                  <TransactionRow
+                    key={tx.id}
+                    transaction={tx}
+                    lookups={lookups}
+                    perspectiveAccountId={account.id}
+                    showDate
+                    onClick={() => setEditing(tx)}
+                  />
+                ))}
+              </Ledger>
+              <div className="cluster cluster--between">
+                <p className="text-sm muted" role="status">
+                  {transactions.length > limit
+                    ? `Mostrando ${limit} de ${transactions.length} movimientos`
+                    : transactions.length === 1
+                      ? '1 movimiento'
+                      : `${transactions.length} movimientos`}
+                </p>
+                {transactions.length > limit && (
+                  <Button onClick={() => setLimit((current) => current + PAGE_SIZE)}>Mostrar más</Button>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
 
       <AccountDialogs
         action={action}
@@ -493,32 +495,34 @@ function BalanceChart({ account, points }: { account: Account; points: readonly 
 
   return (
     <div className="stack">
-      <div className="cuentas-chart" role="img" aria-label={`Saldo de ${account.name} del ${formatDate(first.date, locale, 'medium')} al ${formatDate(last.date, locale, 'medium')}: de ${money(first.balance)} a ${money(last.balance)}.`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <CartesianGrid {...chart.grid} />
-            <XAxis dataKey="date" {...chart.axis} tickFormatter={(value: string) => shortDate(value)} minTickGap={48} />
-            <YAxis
-              {...chart.axis}
-              width={76}
-              domain={['auto', 'auto']}
-              tickFormatter={(value: number) => money(Math.round(value), true)}
-            />
-            <Tooltip
-              {...chart.tooltip}
-              labelFormatter={(label) => (typeof label === 'string' ? formatDate(label, locale, 'medium') : '')}
-              formatter={(value) => [money(Math.round(Number(value))), 'Saldo']}
-            />
-            {crossesZero && <ReferenceLine y={0} stroke={chart.colors.rule} />}
-            <Line
-              type="stepAfter"
-              dataKey="balance"
-              name="Saldo"
-              stroke={seriesColor(account.color, chart)}
-              {...chart.line}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+      <div className="panel">
+        <div className="cuentas-chart" role="img" aria-label={`Saldo de ${account.name} del ${formatDate(first.date, locale, 'medium')} al ${formatDate(last.date, locale, 'medium')}: de ${money(first.balance)} a ${money(last.balance)}.`}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} margin={{ top: 8, right: 40, bottom: 0, left: 0 }}>
+              <CartesianGrid {...chart.grid} />
+              <XAxis dataKey="date" {...chart.axis} tickFormatter={(value: string) => shortDate(value)} minTickGap={48} />
+              <YAxis
+                {...chart.axis}
+                width={96}
+                domain={['auto', 'auto']}
+                tickFormatter={(value: number) => money(Math.round(value), true)}
+              />
+              <Tooltip
+                {...chart.tooltip}
+                labelFormatter={(label) => (typeof label === 'string' ? formatDate(label, locale, 'medium') : '')}
+                formatter={(value) => [money(Math.round(Number(value))), 'Saldo']}
+              />
+              {crossesZero && <ReferenceLine y={0} stroke={chart.colors.rule} />}
+              <Line
+                type="stepAfter"
+                dataKey="balance"
+                name="Saldo"
+                stroke={seriesColor(account.color, chart)}
+                {...chart.line}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
       <StatGroup label="Resumen del periodo">

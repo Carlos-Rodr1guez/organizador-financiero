@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cx } from './cx';
 import './ProgressBar.css';
 
@@ -75,7 +76,7 @@ export function ProgressBar({
       aria-valuetext={valueText}
       className={cx('ui-progress', `ui-progress--${state}`, size === 'sm' && 'ui-progress--sm', className)}
     >
-      <span className="ui-progress__fill" style={{ transform: `scaleX(${fill})` }} />
+      <span className="ui-progress__fill" style={{ '--progress': fill } as CSSProperties} />
       {limitMark !== null && (
         <span className="ui-progress__limit" style={{ insetInlineStart: `${limitMark * 100}%` }} />
       )}

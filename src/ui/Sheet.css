@@ -9,8 +9,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
-  box-shadow: var(--shadow-pop);
+  background: var(--paper-raised);
   overflow: hidden;
 }
 
@@ -24,8 +23,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex: none;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border-bottom: 1px solid var(--rule-ink);
+  padding: var(--space-3) var(--space-3) var(--space-2) var(--space-5);
 }
 
 .ui-sheet__title {
@@ -39,7 +37,7 @@
   gap: var(--space-4);
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -66,8 +64,9 @@
   width: 100%;
   max-width: 40rem;
   max-height: min(88dvh, 44rem);
-  border-top: 1px solid var(--rule-strong);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding-bottom: env(safe-area-inset-bottom);
   animation: ui-sheet-up var(--dur-slow) var(--ease-drawer);
 }
@@ -86,26 +85,48 @@
 .ui-sheet-layer--right .ui-sheet {
   width: min(100%, 26rem);
   height: 100%;
-  border-left: 1px solid var(--rule-strong);
+  border-left: 1px solid var(--rule);
   animation: ui-sheet-side var(--dur-slow) var(--ease-drawer);
 }
 
+/* ── Escritorio: `auto` es un diálogo centrado (no una hoja estirada) ──
+   Ancho según `size`: sm 28rem · md 36rem (por defecto) · lg 48rem.
+   `side="right"` sigue siendo el panel lateral. */
 @media (min-width: 900px) {
   .ui-sheet-layer--auto {
-    align-items: stretch;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8);
   }
 
   .ui-sheet-layer--auto .ui-sheet {
-    width: min(100%, 26rem);
-    max-width: none;
-    max-height: none;
-    height: 100%;
-    border-top: 0;
-    border-left: 1px solid var(--rule-strong);
-    border-radius: 0;
+    width: 100%;
+    max-width: 36rem;
+    max-height: min(100%, 52rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xl);
     padding-bottom: 0;
-    animation: ui-sheet-side var(--dur-slow) var(--ease-drawer);
+    animation: ui-dialog-in var(--dur) var(--ease-out);
+  }
+
+  .ui-sheet-layer--auto .ui-sheet--sm {
+    max-width: 28rem;
+  }
+
+  .ui-sheet-layer--auto .ui-sheet--lg {
+    max-width: 48rem;
+  }
+
+  .ui-sheet-layer--auto .ui-sheet__header {
+    padding: var(--space-4) var(--space-4) var(--space-2) var(--space-6);
+  }
+
+  .ui-sheet-layer--auto .ui-sheet__body {
+    padding: var(--space-3) var(--space-6) var(--space-6);
+  }
+
+  .ui-sheet-layer--auto .ui-sheet__footer {
+    padding: var(--space-4) var(--space-6);
   }
 }
 

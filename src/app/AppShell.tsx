@@ -29,6 +29,7 @@ import {
   ToastProvider,
 } from '@/ui';
 import { useApplyTheme } from './useApplyTheme';
+import { useMediaQuery } from './useMediaQuery';
 import { useOnlineStatus } from './useOnlineStatus';
 import './AppShell.css';
 
@@ -169,6 +170,8 @@ export function AppShell({ children }: AppShellProps) {
   const location = useLocation();
   const mainRef = useRef<HTMLElement | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Mismo corte que AppShell.css: desde 900px hay barra lateral.
+  const desktop = useMediaQuery('(min-width: 900px)');
 
   useApplyTheme(settings?.theme);
 
@@ -192,6 +195,16 @@ export function AppShell({ children }: AppShellProps) {
   const moreActive = secondary.some((entry) => isActivePath(location.pathname, entry.to));
   const creating =
     location.pathname === ROUTES.movimientos && new URLSearchParams(location.search).has('nuevo');
+
+  // Aviso de versión nueva: una sola instancia. En escritorio va al pie de la
+  // barra lateral, junto al estado de conexión; en móvil, sobre el contenido.
+  const pwaNotices = SERVICE_WORKER_SUPPORTED ? (
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <PwaNotices />
+      </Suspense>
+    </ErrorBoundary>
+  ) : null;
 
   return (
     <FormatProvider
@@ -245,6 +258,7 @@ export function AppShell({ children }: AppShellProps) {
               </ul>
             </nav>
             <div className="app-sidebar__foot">
+              {desktop && pwaNotices}
               <OfflineIndicator />
               <p className="app-sidebar__privacy">Tus datos se guardan solo en este dispositivo.</p>
             </div>
@@ -257,13 +271,7 @@ export function AppShell({ children }: AppShellProps) {
             </header>
 
             <div className="app-notices">
-              {SERVICE_WORKER_SUPPORTED && (
-                <ErrorBoundary fallback={null}>
-                  <Suspense fallback={null}>
-                    <PwaNotices />
-                  </Suspense>
-                </ErrorBoundary>
-              )}
+              {!desktop && pwaNotices}
               <ErrorBoundary fallback={null} resetKey={location.pathname}>
                 <DueRecurringNotice />
               </ErrorBoundary>

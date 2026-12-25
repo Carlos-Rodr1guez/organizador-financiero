@@ -1,25 +1,40 @@
-/* ── Ledger ── */
+/* ── Ledger: filas dentro de una tarjeta, con separadores tenues ── */
 .ui-ledger {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--rule);
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
 }
 
 .ui-ledger__row {
   display: flex;
   align-items: stretch;
+  gap: var(--space-1);
   border-bottom: 1px solid var(--rule);
 }
 
+.ui-ledger__row:last-child {
+  border-bottom: 0;
+}
+
+/* La fila puede partirse: si el título no conserva su ancho mínimo junto a las
+   cifras (saldos de nueve dígitos a 320px, filas con dos acciones), las cifras
+   bajan a su propia línea en vez de encimarse o dejar el título en dos letras. */
 .ui-ledger__main {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   flex: 1 1 auto;
   min-width: 0;
   min-height: 3.5rem;
-  padding: var(--space-2) var(--space-1);
+  margin-block: 2px;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
   color: inherit;
+  font-weight: inherit;
   text-align: start;
   text-decoration: none;
 }
@@ -43,9 +58,10 @@
 
 .ui-ledger__main--interactive:focus-visible {
   outline-offset: -2px;
+  border-radius: var(--radius-sm);
 }
 
-.ui-ledger__row--selected {
+.ui-ledger__row--selected .ui-ledger__main {
   background: var(--accent-soft);
 }
 
@@ -65,13 +81,15 @@
 .ui-ledger__leading > svg {
   width: 1.25rem;
   height: 1.25rem;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
 }
 
+/* Base de 5rem: es el ancho que el título conserva antes de que las cifras
+   salten de línea; a partir de ahí crece hasta llenar la fila. */
 .ui-ledger__text {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 5rem;
   min-width: 0;
 }
 
@@ -79,7 +97,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -88,11 +106,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
+  font-weight: 400;
   line-height: 1.4;
-  color: var(--ink-muted);
-}
-
-.ui-ledger__row--muted .ui-ledger__meta {
   color: var(--ink-faint);
 }
 
@@ -101,19 +116,21 @@
   flex-direction: column;
   align-items: flex-end;
   flex: none;
-  max-width: 55%;
+  max-width: 100%;
+  margin-inline-start: auto;
   text-align: end;
 }
 
 .ui-ledger__amount {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
   white-space: nowrap;
   line-height: 1.35;
 }
 
 .ui-ledger__amount-meta {
   font-size: var(--text-xs);
+  font-weight: 400;
   line-height: 1.4;
   color: var(--ink-faint);
   white-space: nowrap;
@@ -125,9 +142,174 @@
   flex: none;
 }
 
-/* Grupo */
+/* Por debajo de 360px la tarjeta cede parte de su margen interior a la fila. */
+@media (max-width: 359.98px) {
+  .ui-ledger {
+    padding-inline: var(--space-1);
+  }
+
+  .ui-ledger__main {
+    column-gap: var(--space-2);
+  }
+}
+
+/* ── Escritorio con ratón: filas más compactas ──
+   (el alto táctil de 56px no hace falta con puntero fino). */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .ui-ledger__main {
+    min-height: 3rem;
+    padding-block: var(--space-1);
+  }
+
+  .ui-ledger--dense .ui-ledger__main {
+    min-height: 2.5rem;
+  }
+}
+
+/* ── Filas en columnas (`details`) ──
+   Cada fila es su propio contenedor: cuando mide 44rem o más, los datos
+   secundarios dejan la línea de debajo del título y pasan a columnas de ancho
+   fijo, alineadas entre filas (y con `LedgerHeader`). Por debajo, la fila es
+   la de siempre. */
+.ui-ledger__row--columns,
+.ui-ledger-header {
+  container: ui-ledger-row / inline-size;
+}
+
+/* La fila con un menú abierto pasa por encima de las siguientes (cada fila
+   contenedor puede crear su propio contexto de apilamiento). */
+.ui-ledger__row--columns:has([aria-expanded='true']) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dato que solo existe como columna: fuera de la línea secundaria. */
+.ui-ledger__detail--columns-only {
+  display: none;
+}
+
+.ui-ledger-header {
+  display: none;
+}
+
+.ui-ledger-header__row {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .ui-ledger-header {
+    display: block;
+  }
+}
+
+@container ui-ledger-row (min-width: 44rem) {
+  .ui-ledger__row--columns .ui-ledger__main {
+    flex-wrap: nowrap;
+    column-gap: var(--space-4);
+  }
+
+  .ui-ledger__row--columns .ui-ledger__text,
+  .ui-ledger__row--columns .ui-ledger__details {
+    display: contents;
+  }
+
+  .ui-ledger__row--columns .ui-ledger__title,
+  .ui-ledger-header__title {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  .ui-ledger__row--columns .ui-ledger__sep {
+    display: none;
+  }
+
+  .ui-ledger__row--columns :is(.ui-ledger__detail, .ui-ledger__detail-lead),
+  .ui-ledger-header .ui-ledger__detail {
+    flex: none;
+    width: var(--ledger-col, 11rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-ledger__row--columns :is(.ui-ledger__detail, .ui-ledger__detail-lead) {
+    color: var(--ink-muted);
+  }
+
+  .ui-ledger__row--columns .ui-ledger__detail--columns-only {
+    display: block;
+  }
+
+  /* Dato que no es columna (`inline`): pegado al título, ocupa el hueco libre.
+     Solo se reordena lo visual de un texto; el DOM sigue en orden de lectura.
+     Vacío, no ocupa sitio. */
+  .ui-ledger__row--columns .ui-ledger__detail--inline.ui-ledger__detail--empty {
+    display: none;
+  }
+
+  .ui-ledger__row--inline-detail .ui-ledger__leading {
+    order: -3;
+  }
+
+  .ui-ledger__row--inline-detail .ui-ledger__title {
+    order: -2;
+    flex: 0 1 auto;
+  }
+
+  .ui-ledger__row--inline-detail .ui-ledger__detail--inline {
+    order: -1;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+  }
+
+  .ui-ledger__row--columns .ui-ledger__figures,
+  .ui-ledger-header .ui-ledger__figures {
+    min-width: var(--ledger-amount, 9rem);
+  }
+
+  /* Rótulos de columna: mismas medidas que la fila (borde y relleno de la
+     tarjeta + relleno de la fila). */
+  .ui-ledger-header__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) calc(var(--space-4) + 1px);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .ui-ledger-header__actions {
+    flex: none;
+    /* botón de acciones (44px) + separación (4px), menos la separación del rótulo */
+    width: calc(var(--control-h) + var(--space-1) - var(--space-4));
+  }
+
+  .panel .ui-ledger-header__row {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .ui-ledger-header--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+
+  .panel .ui-ledger-header--sticky {
+    background: var(--paper-raised);
+  }
+}
+
+/* Grupo: rótulo y subtotal encima de su tarjeta */
 .ui-ledger-group + .ui-ledger-group {
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .ui-ledger-group__head {
@@ -135,28 +317,22 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: 0 var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--rule-ink);
-}
-
-.ui-ledger-group__head + .ui-ledger {
-  border-top: 0;
+  padding: 0 var(--space-4) var(--space-2);
 }
 
 .ui-ledger-group__title {
   font-family: var(--font-sans);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  letter-spacing: 0;
+  color: var(--ink-faint);
 }
 
 .ui-ledger-group__aside {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--ink-muted);
+  font-weight: 500;
+  color: var(--ink-faint);
   white-space: nowrap;
 }
 
@@ -169,19 +345,16 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-4);
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-3) var(--space-4);
 }
 
-.ui-ledger + .ui-ledger-total {
-  margin-top: -1px;
-}
-
+/* El total final se distingue por el peso, no por una doble regla. */
 .ui-ledger-total--final {
-  border-top: 3px double var(--rule-ink);
+  font-size: var(--text-md);
 }
 
 .ui-ledger-total--subtotal {
-  border-top: 1px solid var(--rule-ink);
+  color: var(--ink-muted);
 }
 
 .ui-ledger-total__label {
@@ -194,15 +367,32 @@
 .ui-ledger-total__amount {
   min-width: 0;
   margin-left: auto;
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
-  font-weight: 500;
+  font-weight: 600;
   text-align: right;
 }
 
-/* ── Table ── */
+/* Dentro de un panel la lista va a sangre: el panel ya es la tarjeta. */
+.panel .ui-ledger__main {
+  padding-inline: 0;
+}
+
+.panel .ui-ledger__main--interactive {
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+}
+
+.panel .ui-ledger-group__head,
+.panel .ui-ledger-total {
+  padding-inline: 0;
+}
+
+/* ── Table: filas dentro de una tarjeta ── */
 .ui-table-wrap {
   width: 100%;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -213,10 +403,10 @@
 }
 
 .ui-table__caption {
-  padding-bottom: var(--space-2);
-  font-family: var(--font-serif);
+  padding: var(--space-4) var(--space-4) var(--space-1);
   font-size: var(--text-md);
-  font-weight: 560;
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   text-align: start;
 }
 
@@ -230,12 +420,26 @@
 
 .ui-table th:first-child,
 .ui-table td:first-child {
-  padding-inline-start: var(--space-1);
+  padding-inline-start: var(--space-4);
 }
 
 .ui-table th:last-child,
 .ui-table td:last-child {
-  padding-inline-end: var(--space-1);
+  padding-inline-end: var(--space-4);
+}
+
+.panel .ui-table th:first-child,
+.panel .ui-table td:first-child {
+  padding-inline-start: 0;
+}
+
+.panel .ui-table th:last-child,
+.panel .ui-table td:last-child {
+  padding-inline-end: 0;
+}
+
+.panel .ui-table__caption {
+  padding: 0 0 var(--space-1);
 }
 
 .ui-table--dense th,
@@ -244,22 +448,19 @@
 }
 
 .ui-table thead th {
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--rule-ink);
-  font-size: var(--text-2xs);
+  padding-block: var(--space-3) var(--space-2);
+  font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink-faint);
   white-space: nowrap;
 }
 
 .ui-table tbody th {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ui-table tfoot td {
-  border-top: 3px double var(--rule-ink);
+  border-top: 1px solid var(--rule-strong);
   border-bottom: 0;
   font-weight: 600;
 }
@@ -268,19 +469,10 @@
   border-bottom: 0;
 }
 
-.ui-table:not(:has(tfoot)) tbody tr:last-child > * {
-  border-bottom: 1px solid var(--rule);
-}
-
 .ui-table .ui-table__cell--numeric {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
   text-align: end;
   white-space: nowrap;
-}
-
-.ui-table thead .ui-table__cell--numeric {
-  font-family: var(--font-sans);
 }
 
 .ui-table .ui-table__cell--end {
@@ -305,5 +497,68 @@
 @media (max-width: 639.98px) {
   .ui-table .ui-table__cell--hide-mobile {
     display: none;
+  }
+}
+
+/* ── Escritorio: la fila bajo el puntero se marca aunque no sea pulsable
+   (ayuda a seguir una fila ancha con la vista) ── */
+@media (min-width: 900px) and (hover: hover) {
+  .ui-table tbody tr:hover > * {
+    background: var(--paper-sunken);
+  }
+}
+
+@media (min-width: 900px) {
+  .ui-table th,
+  .ui-table td {
+    padding-inline: var(--space-4);
+  }
+
+  .ui-table th:first-child,
+  .ui-table td:first-child {
+    padding-inline-start: var(--space-5);
+  }
+
+  .ui-table th:last-child,
+  .ui-table td:last-child {
+    padding-inline-end: var(--space-5);
+  }
+
+  /* Cabecera pegajosa (`stickyHeader`). La tarjeta deja de ser contenedor de
+     desplazamiento para que los rótulos se peguen a la página; las esquinas
+     se redondean en las celdas, porque ya no hay recorte. */
+  .ui-table-wrap--sticky {
+    overflow: visible;
+  }
+
+  .ui-table-wrap--sticky .ui-table {
+    border-collapse: separate;
+  }
+
+  .ui-table-wrap--sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper-raised);
+  }
+
+  .ui-table-wrap--sticky thead th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  .ui-table-wrap--sticky thead th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .ui-table-wrap--sticky :is(tbody:last-child, tfoot) tr:last-child > :first-child {
+    border-bottom-left-radius: var(--radius-lg);
+  }
+
+  .ui-table-wrap--sticky :is(tbody:last-child, tfoot) tr:last-child > :last-child {
+    border-bottom-right-radius: var(--radius-lg);
+  }
+
+  .panel .ui-table-wrap--sticky :is(th, td) {
+    border-radius: 0;
   }
 }

@@ -1,41 +1,159 @@
 /*
- * Ajustes. Cada sección es un asiento del libro: el título va en el margen
- * (columna izquierda en escritorio) y el contenido a la derecha, separados de
- * la sección anterior por una regla de tinta. Solo tokens.
+ * Ajustes. Cada sección es una tarjeta (`.panel`): título y descripción
+ * arriba, filas rótulo + control debajo, separadas por una línea tenue.
+ * La zona de peligro lleva el borde en rojo. Solo tokens.
  */
 .ajustes-sections {
   display: flex;
   flex-direction: column;
-}
-
-.ajustes-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  padding-block: var(--space-6) var(--space-8);
-  border-top: 1px solid var(--rule-ink);
+  min-width: 0;
 }
 
-.ajustes-section:first-child {
-  padding-top: 0;
-  border-top: 0;
+/* Envoltorio con el id del ancla de cada sección. */
+.ajustes-anchor {
+  min-width: 0;
+  scroll-margin-top: var(--space-6);
+}
+
+/* El título recibe el foco al llegar desde el índice; el anillo solo se ve
+   si se llegó con el teclado. */
+.ajustes-section__title:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+/* ── Escritorio ──
+   Las tarjetas no se estiran: columna de lectura de 46rem (el texto corrido,
+   a 68 caracteres). Desde 1100px, índice pegajoso a la izquierda. */
+@media (min-width: 900px) {
+  .page.ajustes {
+    max-width: 46rem;
+  }
+
+  .ajustes-section__description,
+  .ajustes-row__description {
+    max-width: 68ch;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* Mismo ancho y mismo arranque que el resto de páginas: al navegar, el
+     título no salta. El contenido (índice + tarjetas de 46rem) queda a la
+     izquierda. */
+  .page.ajustes {
+    max-width: var(--content-max);
+  }
+
+  .ajustes-layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 46rem);
+    justify-content: start;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .ajustes-index {
+    position: sticky;
+    top: var(--space-8);
+    max-height: calc(100dvh - var(--space-16));
+    overflow-y: auto;
+  }
+}
+
+.ajustes-index__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ajustes-index__link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .ajustes-index__link:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+}
+
+/* Sección que se está viendo: navegación activa, en lima. */
+.ajustes-index__link[aria-current='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .ajustes-index__link[aria-current='true']:hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+}
+
+.ajustes-index__link:active:not([aria-current='true']) {
+  background: var(--track);
+  color: var(--ink);
+}
+
+.ajustes-index__link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* En pantallas táctiles anchas, objetivo de 44px. */
+@media (pointer: coarse) {
+  .ajustes-index__link {
+    min-height: var(--control-h);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajustes-index__link {
+    transition: none;
+  }
+}
+
+.panel.ajustes-section {
+  gap: var(--space-5);
 }
 
 .ajustes-section__head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .ajustes-section__title {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .ajustes-section__description {
   font-size: var(--text-sm);
   color: var(--ink-muted);
-  max-width: 34rem;
+  max-width: 40rem;
 }
 
 .ajustes-section__body {
@@ -48,23 +166,12 @@
   container-type: inline-size;
 }
 
-.ajustes-section--danger {
-  border-top-color: var(--negative);
+.panel.ajustes-section--danger {
+  border-color: var(--negative);
 }
 
 .ajustes-section--danger .ajustes-section__title {
   color: var(--negative);
-}
-
-@media (min-width: 1100px) {
-  .ajustes-section {
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: var(--space-10);
-  }
-
-  .ajustes-section__description {
-    max-width: none;
-  }
 }
 
 /* ── Fila rótulo + control ── */
@@ -108,6 +215,14 @@
   gap: var(--space-3);
 }
 
+/* Un botón de texto largo («Solicitar almacenamiento persistente») parte en
+   dos líneas antes que recortarse o salirse de la tarjeta a 320px. */
+.ajustes-row__stack > .ui-button {
+  padding-block: var(--space-2);
+  white-space: normal;
+  text-align: center;
+}
+
 /* Valor informativo (fecha de la última copia, versión, espacio usado). */
 .ajustes-value {
   font-weight: 500;
@@ -140,8 +255,15 @@
   }
 }
 
-.ajustes-block + .ajustes-block {
-  margin-top: var(--space-3);
+/* Con sitio de sobra, el botón de texto largo cabe en una línea. */
+@container (min-width: 40rem) {
+  .ajustes-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  }
+
+  .ajustes-row__stack > .ui-button {
+    white-space: nowrap;
+  }
 }
 
 /* ── Bloque con subtítulo dentro de una sección ── */
@@ -152,15 +274,17 @@
   min-width: 0;
 }
 
+/* Dos bloques seguidos se separan con una línea tenue (la fila anterior a un
+   bloque ya trae la suya). */
+.ajustes-block + .ajustes-block {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
 .ajustes-block__title {
-  font-family: var(--font-sans);
-  font-size: var(--text-2xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
 }
 
 /* ── Tipos de cambio ── */
@@ -223,12 +347,9 @@
   float: left;
   width: 100%;
   padding: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-2xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink);
 }
 
 .ajustes-csv__detail {

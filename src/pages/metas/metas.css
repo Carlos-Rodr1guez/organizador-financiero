@@ -1,21 +1,14 @@
 /* Página de metas. Solo tokens. */
 
+/* Una tarjeta por meta (cada `li` es un `.panel`). */
 .metas-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.metas-item {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-block: var(--space-5);
-  border-bottom: 1px solid var(--rule);
-}
-
-.metas-item:first-child {
-  padding-top: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .metas-item--archived .metas-item__name,
@@ -35,12 +28,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   line-height: var(--leading-snug);
 }
 
@@ -51,12 +44,13 @@
   margin-inline-start: auto;
 }
 
-/* Cifras clave: columnas separadas por reglas finas, sin cajas. */
+/* Cifras clave: rejilla de datos bajo un separador tenue, sin cajas. */
 .metas-facts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  gap: var(--space-3) var(--space-6);
   margin: 0;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
 
@@ -65,14 +59,14 @@
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  padding-block: var(--space-2);
-  border-bottom: 1px solid var(--rule);
 }
 
 .metas-fact > dd {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .metas-fact__note {
@@ -83,18 +77,48 @@
 @media (min-width: 640px) {
   .metas-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-6);
   }
 }
 
-@media (min-width: 1100px) {
-  .metas-facts {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+/* ── Escritorio: rejilla de tarjetas ── */
+@media (min-width: 900px) {
+  /* 2 columnas desde ~1100px de ventana y 3 en pantallas anchas; por debajo
+     de 24rem por tarjeta se queda en una. */
+  .metas-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+    gap: var(--space-4);
   }
 
-  .metas-fact {
-    border-bottom: 0;
+  /* Las tarjetas de una fila igualan su altura y el desplegable del historial
+     queda al pie de todas… */
+  .metas-item__toggle {
+    margin-top: auto;
   }
+
+  /* …salvo si alguna tiene el historial abierto: entonces cada una mide lo
+     suyo, para que las vecinas no se estiren con ella. */
+  .metas-list:has(.metas-history:not([hidden])) {
+    align-items: start;
+  }
+
+  /* Los datos se reparten según el ancho de la tarjeta, no el de la ventana. */
+  .metas-facts {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  /* Botón fantasma dentro de la tarjeta: su texto se alinea con el resto del
+     contenido (el relleno del botón lo dejaba sangrado). */
+  .metas-item__toggle > .ui-button {
+    margin-inline-start: calc(var(--space-3) * -1);
+    padding-inline: var(--space-3);
+  }
+}
+
+/* El historial desplegado se separa del resto de la tarjeta. */
+.metas-history:not([hidden]) {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
 }
 
 .metas-chevron {

@@ -199,7 +199,7 @@ export default function CuentasPage() {
         />
       ) : (
         <>
-          <section className="section" aria-label="Patrimonio">
+          <section className="section cuentas-summary" aria-label="Patrimonio">
             <StatGroup label={`Patrimonio en ${netWorth.currency}`}>
               <Stat
                 size="lg"
@@ -302,9 +302,11 @@ export default function CuentasPage() {
           )}
 
           {archived.length > 0 && (
-            <LedgerGroup title="Archivadas" aside={<span className="num">{archived.length}</span>}>
-              {archived.map(row)}
-            </LedgerGroup>
+            <div className="cuentas-groups">
+              <LedgerGroup title="Archivadas" aside={<span className="num">{archived.length}</span>}>
+                {archived.map(row)}
+              </LedgerGroup>
+            </div>
           )}
         </>
       )}

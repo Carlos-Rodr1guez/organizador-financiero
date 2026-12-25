@@ -3,7 +3,8 @@
   grid-template-columns: repeat(auto-fill, minmax(var(--control-h), 1fr));
   gap: 2px;
   max-height: 14.5rem;
-  padding: 2px;
+  padding: var(--space-1);
+  background: var(--field);
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   overflow-y: auto;
@@ -16,7 +17,7 @@
   justify-content: center;
   min-height: var(--control-h);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: var(--ink-muted);
   transition:
     background-color var(--dur-fast) ease,
@@ -26,7 +27,7 @@
 .ui-icon-picker__option > svg {
   width: 1.25rem;
   height: 1.25rem;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
 }
 
 @media (hover: hover) {
@@ -37,8 +38,8 @@
 }
 
 .ui-icon-picker__option[aria-checked='true'] {
-  border-color: var(--ink);
-  background: var(--paper-raised);
+  border-color: var(--accent-ink);
+  background: var(--paper-sunken);
   color: color-mix(in oklab, var(--ink) var(--swatch-lift), var(--swatch, var(--ink)));
 }
 

@@ -30,9 +30,9 @@
   width: 1.25rem;
   height: 1.25rem;
   margin-top: 0.0625rem;
-  background: var(--paper-raised);
+  background: var(--field);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-xs);
+  border-radius: 6px;
   color: var(--on-accent);
   transition:
     background-color var(--dur-fast) ease,
@@ -52,7 +52,7 @@
 
 .ui-check__input:checked + .ui-check__box {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--accent-edge);
 }
 
 .ui-check__input:checked + .ui-check__box > svg {
@@ -63,6 +63,10 @@
 .ui-check__input:focus-visible + .ui-check__box {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.ui-check__input:disabled:checked + .ui-check__box > svg {
+  color: var(--paper-raised);
 }
 
 .ui-check__input:disabled + .ui-check__box {

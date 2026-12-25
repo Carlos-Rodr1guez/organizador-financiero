@@ -9,8 +9,8 @@ import { resolveTheme } from '@/ui/chartTheme';
  */
 export const THEME_STORAGE_KEY = 'organizador-financiero:tema';
 
-/** Color de la barra del navegador por tema: el del papel (`--paper`). */
-const BROWSER_BAR_COLOR = { light: '#f4f1ea', dark: '#101614' } as const;
+/** Color de la barra del navegador por tema: el del fondo (`--paper`). */
+const BROWSER_BAR_COLOR = { light: '#ffffff', dark: '#0c0d0c' } as const;
 
 /**
  * Aplica la preferencia de tema de los ajustes: fija `data-theme` en `<html>`

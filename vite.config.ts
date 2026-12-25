@@ -89,8 +89,8 @@ export default defineConfig({
         orientation: 'any',
         start_url: '.',
         scope: '.',
-        theme_color: '#f4f1ea',
-        background_color: '#f4f1ea',
+        theme_color: '#0c0d0c',
+        background_color: '#0c0d0c',
         categories: ['finance', 'productivity'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

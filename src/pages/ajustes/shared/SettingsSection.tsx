@@ -5,21 +5,25 @@ interface SettingsSectionProps {
   title: string;
   /** Una o dos frases sobre para qué sirve la sección. */
   description?: ReactNode;
-  /** Variante de zona de peligro (regla y título en teja). */
+  /** Variante de zona de peligro (borde de la tarjeta y título en rojo). */
   danger?: boolean;
   children: ReactNode;
 }
 
 /**
- * Sección de ajustes: el título va en el margen (columna izquierda en
- * escritorio), el contenido a la derecha, separadas por una regla de tinta.
+ * Sección de ajustes: una tarjeta (`.panel`) con el título y la descripción
+ * arriba y las filas debajo.
  */
 export function SettingsSection({ title, description, danger = false, children }: SettingsSectionProps) {
   const titleId = useId();
   return (
-    <section className={cx('ajustes-section', danger && 'ajustes-section--danger')} aria-labelledby={titleId}>
+    <section
+      className={cx('panel', 'ajustes-section', danger && 'ajustes-section--danger')}
+      aria-labelledby={titleId}
+    >
       <header className="ajustes-section__head">
-        <h2 className="ajustes-section__title" id={titleId}>
+        {/* `tabIndex={-1}`: el índice de escritorio mueve aquí el foco. */}
+        <h2 className="ajustes-section__title" id={titleId} tabIndex={-1}>
           {title}
         </h2>
         {description && <p className="ajustes-section__description">{description}</p>}
@@ -38,7 +42,7 @@ interface SettingRowProps {
   children?: ReactNode;
 }
 
-/** Fila rótulo + control separada de la siguiente por una regla fina. */
+/** Fila rótulo + control separada de la siguiente por una línea tenue. */
 export function SettingRow({ label, description, children }: SettingRowProps) {
   return (
     <div className="ajustes-row">

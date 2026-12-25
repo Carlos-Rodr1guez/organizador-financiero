@@ -1,12 +1,26 @@
 /* Página de categorías. Solo tokens. */
 
+/* Vista previa en el diálogo: una fila como las de la lista, sobre relleno tenue. */
 .categorias-preview {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--rule);
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper-sunken);
+  border-radius: var(--radius-md);
+}
+
+.categorias-preview > svg {
+  flex: none;
+}
+
+.categorias-preview__name {
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
 }
 
 .categorias-alternative {
@@ -22,4 +36,38 @@
   display: inline-block;
   min-width: 2ch;
   text-align: end;
+}
+
+/* ── Escritorio ── */
+
+/* Gastos | Ingresos lado a lado (la página solo pinta este contenedor desde
+   1100px; por debajo siguen las pestañas). */
+.categorias-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1536px) {
+  .categorias-columns {
+    gap: var(--space-8);
+  }
+}
+
+/* Formulario: nombre y tipo comparten fila en el diálogo centrado. */
+@media (min-width: 900px) {
+  .categorias-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .categorias-form > * {
+    grid-column: 1 / -1;
+  }
+
+  .categorias-form > .categorias-form__half {
+    grid-column: auto;
+  }
 }

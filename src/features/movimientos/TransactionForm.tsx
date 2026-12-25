@@ -46,6 +46,7 @@ import {
   SegmentedControl,
   Select,
   Textarea,
+  cx,
   useFormat,
   useToast,
   type SelectOption,
@@ -482,6 +483,10 @@ function FormFields({
     }
   };
 
+  // En escritorio los campos cortos van en tercios (cuenta · categoría · fecha);
+  // la plantilla de un recurrente no lleva fecha y los reparte en mitades.
+  const half = mode === 'rule';
+
   const rate =
     crossCurrency && account && target && amount !== null && toAmount !== null
       ? impliedRate(amount, account.currency, toAmount, target.currency)
@@ -492,6 +497,7 @@ function FormFields({
       open
       onClose={onClose}
       title={formTitle({ open: true, onClose, transaction, rule })}
+      className="mov-form-dialog"
       onSubmit={() => void submit()}
       dismissible={!saving}
       footer={
@@ -568,12 +574,12 @@ function FormFields({
           )}
         </div>
 
-        <div className="form-grid">
+        <div className="form-grid mov-form__grid">
           <Field
             label={isTransfer ? 'Desde la cuenta' : 'Cuenta'}
             required
             error={errors.accountId}
-            className={isTransfer ? undefined : 'span-2'}
+            className={cx(!isTransfer && 'span-2', half ? 'mov-form__half' : 'mov-form__third')}
           >
             <Select
               value={accountId}
@@ -585,7 +591,7 @@ function FormFields({
             />
           </Field>
           {isTransfer && (
-            <Field label="Hacia la cuenta" required error={errors.toAccountId}>
+            <Field label="Hacia la cuenta" required error={errors.toAccountId} className={half ? 'mov-form__half' : 'mov-form__third'}>
               <Select
                 value={toAccountId}
                 onChange={(event) => setToAccountId(event.currentTarget.value)}
@@ -597,7 +603,7 @@ function FormFields({
             </Field>
           )}
           {!isTransfer && (
-            <Field label="Categoría" optional error={errors.categoryId}>
+            <Field label="Categoría" optional error={errors.categoryId} className={half ? 'mov-form__half' : 'mov-form__third'}>
               <Select
                 value={categoryId}
                 onChange={(event) => setCategoryId(event.currentTarget.value)}
@@ -608,11 +614,11 @@ function FormFields({
             </Field>
           )}
           {mode !== 'rule' && (
-            <Field label="Fecha" required error={errors.date} className={isTransfer ? 'span-2' : undefined}>
+            <Field label="Fecha" required error={errors.date} className={cx(isTransfer && 'span-2', 'mov-form__third')}>
               <DateInput value={date} onChange={setDate} disabled={saving} />
             </Field>
           )}
-          <Field label="Nota" optional error={errors.note} className="span-2">
+          <Field label="Nota" optional error={errors.note} className="span-2 mov-form__half mov-form__note">
             <Textarea
               value={note}
               onChange={(event) => setNote(event.currentTarget.value)}
@@ -622,7 +628,7 @@ function FormFields({
               disabled={saving}
             />
           </Field>
-          <Field label="Etiquetas" optional error={errors.tags} className="span-2">
+          <Field label="Etiquetas" optional error={errors.tags} className="span-2 mov-form__half mov-form__tags">
             <TagInput
               value={tags}
               onChange={setTags}
@@ -637,7 +643,7 @@ function FormFields({
               label="Vincular a"
               optional
               error={errors.link}
-              className="span-2"
+              className="span-2 mov-form__link"
               hint={
                 effectiveLink.startsWith('debt:')
                   ? 'Contará como pago y reducirá el pendiente de la deuda. No cuenta como ingreso ni gasto en reportes y presupuestos.'
@@ -681,8 +687,8 @@ function FormFields({
             )}
             {(repeat || mode === 'rule') && (
               <div className={mode === 'create' ? 'mov-form__repeat-fields' : 'stack'}>
-                <div className="form-grid">
-                  <Field label="Frecuencia" required>
+                <div className="form-grid mov-form__grid">
+                  <Field label="Frecuencia" required className="mov-form__third">
                     <Select
                       value={frequency}
                       onChange={(event) => setFrequency(event.currentTarget.value as RecurringFrequency)}
@@ -690,7 +696,7 @@ function FormFields({
                       disabled={saving}
                     />
                   </Field>
-                  <Field label="Cada" required error={errors.interval} hint={FREQUENCY_UNITS[frequency]}>
+                  <Field label="Cada" required error={errors.interval} hint={FREQUENCY_UNITS[frequency]} className="mov-form__third">
                     <Input
                       value={interval}
                       onChange={(event) => setIntervalText(event.currentTarget.value)}
@@ -705,7 +711,7 @@ function FormFields({
                     optional
                     error={errors.endDate}
                     hint="Déjalo vacío si no tiene fecha de fin."
-                    className="span-2"
+                    className="span-2 mov-form__third"
                   >
                     <DateInput value={endDate} onChange={setEndDate} disabled={saving} />
                   </Field>
@@ -718,7 +724,7 @@ function FormFields({
         {mode === 'edit' && transaction && (
           <div className="mov-form__danger">
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               className="mov-form__delete"
               iconLeft={<Trash2 aria-hidden="true" />}
               onClick={() => setConfirmingDelete(true)}

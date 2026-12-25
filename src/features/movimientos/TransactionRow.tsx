@@ -3,8 +3,9 @@ import { ArrowLeftRight } from 'lucide-react';
 import { balanceDelta } from '@/domain/calc/balances';
 import type { ID, Transaction } from '@/domain/types';
 import { formatDate } from '@/lib/dates';
-import { CategoryIcon, LedgerRow, Money, useFormat } from '@/ui';
+import { CategoryIcon, LedgerRow, Money, useFormat, type LedgerDetail } from '@/ui';
 import { TRANSACTION_TYPE_LABELS, movementTitle, type Lookups } from './shared';
+import './movimientos-feature.css';
 
 export interface TransactionRowProps {
   transaction: Transaction;
@@ -36,19 +37,35 @@ export function TransactionRow({
   const title = movementTitle(tx, lookups);
   const hasNote = tx.note.trim() !== '';
 
-  const meta: string[] = [];
+  // Datos secundarios. En móvil se leen en una línea («Categoría · Cuenta ·
+  // #etiqueta»); cuando la fila es ancha, cada uno es una columna. Un dato que
+  // en la línea de móvil sería redundante con el título (la categoría de un
+  // gasto sin nota) solo se muestra como columna: `wideOnly`.
+  const wideOnly = (text: string): LedgerDetail => ({
+    content: text,
+    only: 'columns',
+  });
+  const details: Array<ReactNode | LedgerDetail> = [];
   if (tx.type === 'transfer') {
-    meta.push(
-      hasNote
-        ? `${account?.name ?? 'Cuenta eliminada'} → ${target?.name ?? 'Cuenta eliminada'}`
-        : TRANSACTION_TYPE_LABELS.transfer,
-    );
+    const route = `${account?.name ?? 'Cuenta eliminada'} → ${target?.name ?? 'Cuenta eliminada'}`;
+    if (perspectiveAccountId !== undefined) {
+      details.push(hasNote ? route : TRANSACTION_TYPE_LABELS.transfer);
+    } else if (hasNote) {
+      details.push(wideOnly(TRANSACTION_TYPE_LABELS.transfer), route);
+    } else {
+      details.push(TRANSACTION_TYPE_LABELS.transfer, wideOnly(account?.name ?? 'Cuenta eliminada'));
+    }
   } else {
-    if (hasNote || !category) meta.push(category?.name ?? 'Sin categoría');
-    if (perspectiveAccountId === undefined) meta.push(account?.name ?? 'Cuenta eliminada');
+    const categoryName = category?.name ?? 'Sin categoría';
+    details.push(hasNote || !category ? categoryName : wideOnly(categoryName));
+    if (perspectiveAccountId === undefined) details.push(account?.name ?? 'Cuenta eliminada');
   }
-  if (tx.recurringId !== undefined) meta.push('Recurrente');
-  for (const tag of tx.tags) meta.push(`#${tag}`);
+  // Último dato: lo que no es columna (recurrente, etiquetas). En fila ancha
+  // se pinta junto a la descripción.
+  const extras: string[] = [];
+  if (tx.recurringId !== undefined) extras.push('Recurrente');
+  for (const tag of tx.tags) extras.push(`#${tag}`);
+  details.push({ content: extras.join(' · '), inline: true });
 
   let amount: ReactNode;
   let amountMeta: ReactNode;
@@ -56,12 +73,7 @@ export function TransactionRow({
     const delta = balanceDelta(tx, perspectiveAccountId);
     const currency = lookups.accounts.get(perspectiveAccountId)?.currency;
     amount = (
-      <Money
-        amount={delta}
-        currency={currency}
-        signDisplay="exceptZero"
-        tone={delta > 0 ? 'positive' : 'neutral'}
-      />
+      <Money amount={delta} currency={currency} signDisplay="exceptZero" tone={delta > 0 ? 'positive' : 'neutral'} />
     );
   } else if (tx.type === 'transfer') {
     amount = <Money amount={tx.amount} currency={account?.currency} tone="muted" />;
@@ -90,7 +102,7 @@ export function TransactionRow({
     <LedgerRow
       leading={leading}
       title={title}
-      meta={meta.join(' · ')}
+      details={details}
       amount={amount}
       amountMeta={amountMeta}
       onClick={onClick}

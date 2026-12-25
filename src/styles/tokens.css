@@ -1,73 +1,98 @@
 /*
- * Tokens de diseño — «Libro mayor contemporáneo».
+ * Tokens de diseño — «Negro y lima» (opción D).
  *
- * Papel cálido y tinta casi negra en claro; pizarra verde-negra en oscuro.
- * Un único acento (verde botella), teja para lo negativo y ocre para avisos.
+ * Oscuro (el principal): fondo casi negro, tarjetas gris carbón, tinta clara.
+ * Claro: la misma familia sobre blanco, con píldoras negras.
+ * El acento LIMA significa «lo que se toca» (botón primario, pestaña activa,
+ * selección, foco): NO significa ganancia. Los semánticos van aparte: verde
+ * positivo, ámbar aviso, rojo coral negativo.
  * Todo componente lee SOLO estos tokens: nunca colores literales.
  *
  * Tema: claro por defecto; oscuro si el sistema lo pide (salvo
  * `data-theme="light"`) o si `data-theme="dark"`. El armazón fija `data-theme`
  * según los ajustes. Los dos bloques oscuros deben mantenerse idénticos.
  *
- * Contrastes comprobados (WCAG): texto ≥ 4.5:1 sobre papel/elevado/hundido;
- * paleta de gráficos ≥ 3:1 sobre papel y elevado en ambos temas.
+ * Contrastes comprobados (WCAG): texto ≥ 4.5:1 sobre fondo/tarjeta/hundido y
+ * sobre su fondo «soft»; paleta categórica de gráficos ≥ 3:1 sobre la tarjeta.
+ * Excepciones conocidas: el lima sobre blanco (1.2:1) nunca lleva texto ni es
+ * el único indicador (usa `--accent-ink` / `--accent-edge`), y la serie
+ * secundaria de gráficos en oscuro (#3a3e37, 1.6:1) es deliberadamente tenue.
  */
 :root {
   color-scheme: light;
 
   /* ── Superficies ── */
-  --paper: #f4f1ea;
-  --paper-raised: #fbf9f4;
-  --paper-sunken: #eae5d9;
-  --overlay: rgb(27 26 23 / 0.42);
+  --paper: #ffffff; /* fondo de la página */
+  --paper-raised: #ffffff; /* tarjetas, campos, capas (en claro se distinguen por el borde) */
+  --paper-sunken: #f3f5f0; /* hover, deshabilitado, relleno tenue */
+  --track: #eef0eb; /* pistas de progreso y de interruptor */
+  --field: #ffffff; /* fondo de campos de formulario */
+  --overlay: rgb(17 19 18 / 0.5);
 
   /* ── Tinta ── */
-  --ink: #1b1a17;
-  --ink-muted: #55514a;
-  --ink-faint: #6b665a;
-  --ink-disabled: #a39d8f;
+  --ink: #111312;
+  --ink-muted: #4a4e47;
+  --ink-faint: #666b62;
+  --ink-disabled: #a3a79e;
 
-  /* ── Reglas (líneas de libro) ── */
-  --rule: #d6cfc0;
-  --rule-strong: #8f887a;
-  --rule-ink: #1b1a17;
+  /* ── Bordes ── */
+  --rule: #e4e6e1; /* borde de tarjeta y separadores tenues */
+  --rule-strong: #8b9085; /* borde de campos y botones secundarios (≥ 3:1) */
 
-  /* ── Acento y semánticos ── */
-  --accent: #1f4d3a;
-  --accent-hover: #173a2c;
-  --accent-soft: #dde6dc;
-  --on-accent: #f4f1ea;
-  --positive: #1f6b4a;
-  --positive-soft: #dde6dc;
-  --negative: #a63d2a;
-  --negative-hover: #8a3222;
-  --negative-soft: #f3ddd4;
-  --on-negative: #fbf9f4;
-  --warning: #855c00;
-  --warning-soft: #f1e4c0;
-  --focus: #1f4d3a;
+  /* ── Acento lima: «lo que se toca» ── */
+  --accent: #d4f56b; /* relleno; encima SIEMPRE --on-accent */
+  --accent-hover: #c4e85a;
+  --accent-soft: #f2fbd3; /* fondo de fila seleccionada o aviso informativo */
+  --accent-ink: #111312; /* el acento como TEXTO o trazo sobre la superficie (enlaces, iconos) */
+  --accent-edge: #111312; /* borde de un control pequeño relleno de lima (casilla, interruptor, mes) */
+  --on-accent: #0c0d0c;
+  --hero-bg: repeating-linear-gradient(115deg, #e9fbb0 0 6px, #d4f56b 6px 12px);
+  --on-hero: #0c0d0c;
 
-  /* ── Paleta categórica para gráficos (orden fijo) ── */
-  --chart-1: #1f4d3a;
-  --chart-2: #a63d2a;
-  --chart-3: #a8730f;
-  --chart-4: #2f5f8a;
-  --chart-5: #7a4a82;
-  --chart-6: #23787a;
-  --chart-7: #8a5a44;
-  --chart-8: #5a6675;
-  --chart-grid: #ddd6c8;
+  /* ── Semánticos (separados del acento) ── */
+  --positive: #166534;
+  --positive-soft: #e3f4e8;
+  --negative: #b91c1c; /* rojo: lejos del ámbar de aviso también en una barra */
+  --negative-hover: #991b1b;
+  --negative-soft: #fde8e8;
+  --on-negative: #ffffff;
+  --warning: #8a5a00; /* ámbar oscuro (5.9:1 sobre blanco) */
+  --warning-soft: #fdf0dc;
+  --focus: #111312; /* en claro el lima no contrasta: anillo oscuro */
+
+  /* ── Cromo oscuro: barra lateral, barra inferior, grupos de píldoras ──
+     Es oscuro en los DOS temas; encima, texto claro y activo en lima. */
+  --chrome: #111312;
+  --chrome-pill: #111312;
+  --chrome-hover: #2a2d28;
+  --chrome-rule: #2c2f2b;
+  --chrome-ink: #f1f3ee;
+  --chrome-ink-muted: #b4b9ae;
+  --chrome-ink-disabled: #6f746a;
+  --chrome-focus: #d4f56b;
+
+  /* ── Gráficos ── */
+  /* Paleta categórica (orden fijo). --chart-1 es además la serie principal. */
+  --chart-1: #111312;
+  --chart-2: #c2410c;
+  --chart-3: #b45309;
+  --chart-4: #2563eb;
+  --chart-5: #7c3aed;
+  --chart-6: #0f766e;
+  --chart-7: #be185d;
+  --chart-8: #6b7280;
+  --chart-secondary: #d4f56b; /* serie secundaria / periodo anterior */
+  --chart-grid: #eef0eb;
 
   /* Cuánta tinta se mezcla con un color de usuario (cuenta/categoría) para
      que se lea como trazo sobre la superficie del tema. */
   --swatch-lift: 20%;
 
-  /* ── Tipografía ── */
-  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* ── Tipografía: una sola familia ── */
+  --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: ui-monospace, 'Cascadia Mono', Consolas, monospace; /* solo trazas de error */
 
-  --text-2xs: 0.6875rem; /* 11 — etiquetas en versalitas */
+  --text-2xs: 0.6875rem; /* 11 — etiquetas pequeñas */
   --text-xs: 0.75rem; /* 12 */
   --text-sm: 0.8125rem; /* 13 */
   --text-base: 0.9375rem; /* 15 — cuerpo */
@@ -81,7 +106,8 @@
   --leading-tight: 1.15;
   --leading-snug: 1.3;
   --leading-normal: 1.5;
-  --tracking-caps: 0.08em;
+  --tracking-tight: -0.02em; /* títulos */
+  --tracking-figure: -0.03em; /* cifra destacada */
 
   /* ── Espaciado (base 4px) ── */
   --space-1: 0.25rem;
@@ -96,18 +122,22 @@
   --space-16: 4rem;
 
   /* ── Forma ── */
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
+  --radius-xs: 4px; /* detalles: casilla, muestra de color */
+  --radius-sm: 8px; /* elementos dentro de una tarjeta (fila con hover, opción de menú) */
+  --radius-md: 12px; /* campos de formulario */
+  --radius-lg: 14px; /* tarjetas, paneles, diálogos, menús */
+  --radius-xl: 18px; /* hero */
+  --radius-pill: 999px; /* botones, chips, navegación */
   --control-h: 2.75rem; /* 44px: objetivo táctil mínimo */
   --control-h-sm: 2.25rem;
-  --sidebar-w: 15rem;
-  --bottom-nav-h: 3.75rem;
+  --sidebar-w: 15.5rem;
+  --bottom-nav-h: 4.25rem; /* alto que ocupa la barra inferior flotante, con su separación */
   --content-max: 68rem;
+  --page-gutter: var(--space-4);
 
-  /* Sombra: solo para capas que flotan de verdad (menús, diálogos, avisos). */
-  --shadow-pop: 0 1px 0 rgb(27 26 23 / 0.04), 0 8px 24px -8px rgb(27 26 23 / 0.28);
+  /* Sin sombras blandas: las capas que flotan se separan con borde. Se conserva
+     el token (vale `none`) para no romper a quien lo use. */
+  --shadow-pop: none;
 
   /* ── Movimiento ── */
   --dur-fast: 150ms;
@@ -125,82 +155,126 @@
   --z-toast: 60;
 }
 
+/* ── Escritorio ──
+   El armazón pasa a barra lateral en 900px. Entre 900 y 1279 la barra es más
+   estrecha; desde 1280 el contenido gana ancho máximo y desde 1536 llega a su
+   tope (85rem = 1360px) y queda centrado en lo que sobra. */
+@media (min-width: 900px) {
+  :root {
+    --sidebar-w: 13.75rem;
+    --page-gutter: var(--space-8); /* relleno lateral del área de contenido */
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --sidebar-w: 15.5rem;
+    --content-max: 78rem;
+    --page-gutter: var(--space-10);
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --content-max: 85rem;
+    --page-gutter: var(--space-12);
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #101614;
-    --paper-raised: #18201d;
-    --paper-sunken: #0a0f0d;
-    --overlay: rgb(3 6 5 / 0.66);
-    --ink: #e9e5d9;
-    --ink-muted: #b3b5aa;
-    --ink-faint: #8e9389;
-    --ink-disabled: #5f6660;
-    --rule: #2a3631;
-    --rule-strong: #5d6a63;
-    --rule-ink: #e9e5d9;
-    --accent: #7cc7a0;
-    --accent-hover: #97d6b4;
-    --accent-soft: #1a2b24;
-    --on-accent: #0c1411;
-    --positive: #7cc7a0;
-    --positive-soft: #1a2b24;
-    --negative: #ec9580;
-    --negative-hover: #f3ab99;
-    --negative-soft: #33201b;
-    --on-negative: #0c1411;
-    --warning: #dcb55c;
-    --warning-soft: #2e2714;
-    --focus: #7cc7a0;
-    --chart-1: #7cc7a0;
-    --chart-2: #ec9580;
-    --chart-3: #dcb55c;
-    --chart-4: #82b4e0;
-    --chart-5: #c9a0d2;
-    --chart-6: #6ccac5;
-    --chart-7: #cfa188;
-    --chart-8: #a9b4c0;
-    --chart-grid: #222d28;
+    --paper: #0c0d0c;
+    --paper-raised: #161815;
+    --paper-sunken: #1c1e1b;
+    --track: #262925;
+    --field: #1c1e1b;
+    --overlay: rgb(0 0 0 / 0.68);
+    --ink: #f1f3ee;
+    --ink-muted: #c9cdc4;
+    --ink-faint: #9aa095;
+    --ink-disabled: #5f645b;
+    --rule: #262925;
+    --rule-strong: #666b61;
+    --accent: #d4f56b;
+    --accent-hover: #e0f98c;
+    --accent-soft: #252b14;
+    --accent-ink: #d4f56b;
+    --accent-edge: #d4f56b;
+    --on-accent: #0c0d0c;
+    --hero-bg: repeating-linear-gradient(115deg, #d4f56b 0 6px, #c4e85a 6px 12px);
+    --positive: #6fdc8c;
+    --positive-soft: #15271b;
+    --negative: #ff8a7a;
+    --negative-hover: #ffa698;
+    --negative-soft: #331a17;
+    --on-negative: #0c0d0c;
+    --warning: #ffb454;
+    --warning-soft: #2b2110;
+    --focus: #d4f56b;
+    --chrome: #111210;
+    --chrome-pill: #1c1e1b;
+    --chrome-hover: #262925;
+    --chrome-rule: #262925;
+    --chrome-ink-muted: #9aa095;
+    --chart-1: #d4f56b;
+    --chart-2: #ff8a7a;
+    --chart-3: #ffb454;
+    --chart-4: #7cb7ff;
+    --chart-5: #c4a1ff;
+    --chart-6: #5fd4c4;
+    --chart-7: #ff9ecb;
+    --chart-8: #a9afa3;
+    --chart-secondary: #3a3e37;
+    --chart-grid: #1f221e;
     --swatch-lift: 40%;
-    --shadow-pop: 0 0 0 1px rgb(233 229 217 / 0.06), 0 12px 28px -10px rgb(0 0 0 / 0.7);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #101614;
-  --paper-raised: #18201d;
-  --paper-sunken: #0a0f0d;
-  --overlay: rgb(3 6 5 / 0.66);
-  --ink: #e9e5d9;
-  --ink-muted: #b3b5aa;
-  --ink-faint: #8e9389;
-  --ink-disabled: #5f6660;
-  --rule: #2a3631;
-  --rule-strong: #5d6a63;
-  --rule-ink: #e9e5d9;
-  --accent: #7cc7a0;
-  --accent-hover: #97d6b4;
-  --accent-soft: #1a2b24;
-  --on-accent: #0c1411;
-  --positive: #7cc7a0;
-  --positive-soft: #1a2b24;
-  --negative: #ec9580;
-  --negative-hover: #f3ab99;
-  --negative-soft: #33201b;
-  --on-negative: #0c1411;
-  --warning: #dcb55c;
-  --warning-soft: #2e2714;
-  --focus: #7cc7a0;
-  --chart-1: #7cc7a0;
-  --chart-2: #ec9580;
-  --chart-3: #dcb55c;
-  --chart-4: #82b4e0;
-  --chart-5: #c9a0d2;
-  --chart-6: #6ccac5;
-  --chart-7: #cfa188;
-  --chart-8: #a9b4c0;
-  --chart-grid: #222d28;
+  --paper: #0c0d0c;
+  --paper-raised: #161815;
+  --paper-sunken: #1c1e1b;
+  --track: #262925;
+  --field: #1c1e1b;
+  --overlay: rgb(0 0 0 / 0.68);
+  --ink: #f1f3ee;
+  --ink-muted: #c9cdc4;
+  --ink-faint: #9aa095;
+  --ink-disabled: #5f645b;
+  --rule: #262925;
+  --rule-strong: #666b61;
+  --accent: #d4f56b;
+  --accent-hover: #e0f98c;
+  --accent-soft: #252b14;
+  --accent-ink: #d4f56b;
+  --accent-edge: #d4f56b;
+  --on-accent: #0c0d0c;
+  --hero-bg: repeating-linear-gradient(115deg, #d4f56b 0 6px, #c4e85a 6px 12px);
+  --positive: #6fdc8c;
+  --positive-soft: #15271b;
+  --negative: #ff8a7a;
+  --negative-hover: #ffa698;
+  --negative-soft: #331a17;
+  --on-negative: #0c0d0c;
+  --warning: #ffb454;
+  --warning-soft: #2b2110;
+  --focus: #d4f56b;
+  --chrome: #111210;
+  --chrome-pill: #1c1e1b;
+  --chrome-hover: #262925;
+  --chrome-rule: #262925;
+  --chrome-ink-muted: #9aa095;
+  --chart-1: #d4f56b;
+  --chart-2: #ff8a7a;
+  --chart-3: #ffb454;
+  --chart-4: #7cb7ff;
+  --chart-5: #c4a1ff;
+  --chart-6: #5fd4c4;
+  --chart-7: #ff9ecb;
+  --chart-8: #a9afa3;
+  --chart-secondary: #3a3e37;
+  --chart-grid: #1f221e;
   --swatch-lift: 40%;
-  --shadow-pop: 0 0 0 1px rgb(233 229 217 / 0.06), 0 12px 28px -10px rgb(0 0 0 / 0.7);
 }

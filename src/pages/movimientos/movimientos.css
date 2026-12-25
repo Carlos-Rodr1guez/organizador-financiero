@@ -1,9 +1,14 @@
 /* Página de movimientos. Solo tokens. */
 
+/* Separación entre bloques de cada vista: la misma que da `.page`. */
+.stack.movs-view {
+  gap: var(--space-6);
+}
+
 .movs-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -14,6 +19,7 @@
 @media (min-width: 720px) {
   .movs-toolbar {
     grid-template-columns: minmax(12rem, 1fr) minmax(11rem, 14rem) auto auto;
+    gap: var(--space-3);
   }
 
   .movs-toolbar__search {
@@ -21,18 +27,21 @@
   }
 }
 
+/* Contador de pendientes en la pestaña «Recurrentes»: chip ámbar con su propio
+   fondo, legible sobre el grupo oscuro y sobre la pestaña activa (lima). */
 .movs-tab-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 1.375rem;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-2);
   border: 1px solid var(--warning);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: var(--warning-soft);
   color: var(--ink);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.4;
 }
 
@@ -47,8 +56,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   min-height: var(--control-h);
+  padding-inline: var(--space-4);
 }
 
 /* ── Panel de filtros ── */
@@ -73,14 +83,11 @@
   margin-bottom: var(--space-2);
 }
 
-.movs-chip-plain {
-  font-family: var(--font-sans);
-}
-
 .movs-filter-more > summary {
   padding-block: var(--space-3);
   color: var(--ink-muted);
   font-size: var(--text-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -88,4 +95,127 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* Casillas de un grupo de filtros: en columna, como siempre; en el diálogo de
+   escritorio se reparten en dos columnas. */
+.movs-filter-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* ── Escritorio ── */
+@media (min-width: 900px) {
+  /* Anchos de columna del libro: más justos mientras la barra lateral convive
+     con una ventana de 1024–1279px. */
+  .movs-view {
+    --ledger-col: 7rem;
+    --ledger-amount: 7rem;
+    --movs-toolbar-h: calc(var(--control-h) + var(--space-3) * 2);
+  }
+
+  /* Recurrentes: la programación («Cada mes · próximo: 20 dic. 2026») es el
+     dato clave y necesita más ancho que la cuenta; la fecha de un pendiente
+     («Del 20 dic. 2026 · y 2 más»), algo menos. */
+  .movs-view.movs-recurring {
+    --ledger-col: 6.5rem;
+    --ledger-amount: 6rem;
+    --movs-col-wide: 13.5rem;
+    --movs-col-due: 10.5rem;
+  }
+
+  /* Barra de filtros en una fila, pegada arriba al desplazar el libro. El
+     buscador no se estira de punta a punta. */
+  .movs-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    grid-template-columns: minmax(14rem, 26rem) minmax(11rem, 13rem) auto auto;
+    justify-content: start;
+    margin-block: calc(var(--space-3) * -1);
+    padding-block: var(--space-3);
+    background: var(--paper);
+  }
+
+  /* Los rótulos de columna se pegan justo debajo de la barra de filtros. */
+  .movs-list > .ui-ledger-header--sticky {
+    top: calc(var(--movs-toolbar-h) - 1px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* El total del día se alinea con la columna «Importe»: cada rótulo de día es
+     contenedor y, cuando las filas van en columnas (44rem de fila + borde y
+     relleno de la tarjeta), su cifra deja a la derecha el hueco del menú. */
+  .movs-list .ui-ledger-group__head {
+    container: movs-day-head / inline-size;
+  }
+
+  .movs-filter-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-5);
+  }
+}
+
+@container movs-day-head (min-width: 45.125rem) {
+  .movs-list .ui-ledger-group__aside {
+    margin-inline-end: calc(var(--control-h) + var(--space-1) + 1px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .movs-view,
+  .movs-view.movs-recurring {
+    --ledger-col: 11rem;
+    --ledger-amount: 9rem;
+  }
+
+  .movs-view.movs-recurring {
+    --movs-col-wide: 16rem;
+    --movs-col-due: 13rem;
+  }
+}
+
+/* Pantalla ancha: el sobrante se reparte entre las columnas para que la
+   descripción y el importe no queden a un palmo de distancia. */
+@media (min-width: 1536px) {
+  .movs-view,
+  .movs-view.movs-recurring {
+    --ledger-col: 15rem;
+    --ledger-amount: 10rem;
+  }
+
+  .movs-view.movs-recurring {
+    --movs-col-wide: 20rem;
+    --movs-col-due: 20rem;
+  }
+}
+
+/* Recurrentes: la primera columna tiene su propio ancho en cada lista. */
+@container ui-ledger-row (min-width: 44rem) {
+  .movs-recurring .ui-ledger__row--columns .ui-ledger__details > .ui-ledger__detail:first-child,
+  .movs-recurring .ui-ledger-header .ui-ledger-header__title + .ui-ledger__detail {
+    width: var(--movs-col-wide, 16rem);
+  }
+
+  .movs-due .ui-ledger__row--columns .ui-ledger__details > .ui-ledger__detail:first-child {
+    width: var(--movs-col-due, 13rem);
+  }
+}
+
+/* Con ratón, el menú de cada fila aparece al pasar el puntero o al llegar con
+   el teclado (sigue en el orden de tabulación y se ve al recibir el foco). En
+   pantallas táctiles está siempre a la vista. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  :is(.movs-list, .movs-rules) .ui-ledger__actions {
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease;
+  }
+
+  :is(.movs-list, .movs-rules) .ui-ledger__row:is(:hover, :focus-within) .ui-ledger__actions,
+  :is(.movs-list, .movs-rules) .ui-ledger__row:has([aria-expanded='true']) .ui-ledger__actions {
+    opacity: 1;
+  }
 }

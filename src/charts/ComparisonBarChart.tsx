@@ -37,8 +37,9 @@ const DEFAULT_EMPTY: ChartEmpty = {
 };
 
 /**
- * Barras comparativas: periodo actual (acento) frente al anterior (gris), por
- * categoría. El gris es deliberado: el anterior es contexto, no protagonista.
+ * Barras comparativas por categoría: periodo actual (serie principal: lima en
+ * oscuro, negro en claro) frente al anterior (serie secundaria: gris en
+ * oscuro, lima en claro). El anterior es contexto, no protagonista.
  */
 export function ComparisonBarChart({
   data,
@@ -61,7 +62,10 @@ export function ComparisonBarChart({
   }));
   const hidden = data.length - rows.length;
   const corner = chart.bar.radius[0];
-  const previousColor = chart.colors.faint;
+  const previousColor = chart.colors.secondary;
+  // En claro la serie secundaria es lima sobre blanco: un filo de tinta la
+  // separa de la tarjeta (y del papel al imprimir). En oscuro no hace falta.
+  const previousEdge = chart.theme === 'light' ? { stroke: chart.colors.ink, strokeWidth: 1 } : {};
 
   return (
     <ChartFrame
@@ -90,11 +94,12 @@ export function ComparisonBarChart({
       }
       table={table}
       tableDefaultOpen
+      tableSide
     >
       <BarChart
         data={rows}
         layout="vertical"
-        margin={{ top: 0, right: 12, bottom: 0, left: 0 }}
+        margin={{ top: 0, right: 32, bottom: 0, left: 0 }}
         barGap={2}
         barCategoryGap="22%"
       >
@@ -104,7 +109,6 @@ export function ComparisonBarChart({
           type="category"
           dataKey="label"
           {...chart.axis}
-          tick={{ ...chart.axis.tick, fontFamily: chart.fontFamily }}
           width="auto"
           interval={0}
         />
@@ -125,6 +129,7 @@ export function ComparisonBarChart({
           dataKey="previous"
           name={previousLabel}
           fill={previousColor}
+          {...previousEdge}
           {...chart.bar}
           radius={[0, corner, corner, 0]}
           maxBarSize={16}

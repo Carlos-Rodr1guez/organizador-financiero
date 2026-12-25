@@ -1,6 +1,10 @@
 /*
- * Armazón. Móvil primero: cabecera fina, contenido, barra inferior y botón
- * «Nuevo». Desde 900px: barra lateral fija y sin barra inferior.
+ * Armazón «Negro y lima». Móvil primero: marca en píldora, contenido, barra
+ * inferior flotante en píldora y botón «Nuevo» en lima. Desde 900px: barra
+ * lateral oscura fija y sin barra inferior.
+ *
+ * La barra lateral y la barra inferior son «cromo»: oscuras en los DOS temas,
+ * con texto claro y el elemento activo en píldora lima.
  */
 .app-shell {
   display: flex;
@@ -20,49 +24,62 @@
   top: var(--space-2);
   left: var(--space-2);
   z-index: var(--z-toast);
-  padding: var(--space-3) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: var(--radius-md);
-  font-weight: 500;
+  padding: var(--space-3) var(--space-5);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
   text-decoration: none;
   transform: translateY(-200%);
 }
 
 .app-skip:focus-visible {
   transform: none;
-  color: var(--paper);
+  color: var(--on-accent);
+  outline-color: var(--ink);
 }
 
-/* ── Marca ── */
+/* ── Marca: píldora oscura ── */
 .app-brand {
+  position: relative;
   display: inline-flex;
-  flex-direction: column;
+  align-items: baseline;
   align-self: flex-start;
-  color: var(--ink);
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.5rem var(--space-4);
+  background: var(--chrome-pill);
+  border-radius: var(--radius-pill);
+  color: var(--chrome-ink);
+  line-height: 1.2;
   text-decoration: none;
-  line-height: 1;
+}
+
+/* Área táctil de 44px aunque la píldora mida 36px. */
+.app-brand::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 .app-brand:hover {
-  color: var(--ink);
+  color: var(--chrome-ink);
+}
+
+.app-brand:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
 .app-brand__name {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
+  font-size: var(--text-sm);
   font-weight: 600;
-  font-variation-settings: 'opsz' 72;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .app-brand__sub {
-  margin-top: 0.1875rem;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--chrome-ink-muted);
 }
 
 /* ── Cabecera móvil ── */
@@ -72,22 +89,14 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 3.25rem;
-  padding: var(--space-2) var(--space-4);
-  padding-top: max(var(--space-2), env(safe-area-inset-top));
+  padding: var(--space-3) var(--space-4) 0;
+  padding-top: max(var(--space-3), env(safe-area-inset-top));
   padding-inline: max(var(--space-4), env(safe-area-inset-left))
     max(var(--space-4), env(safe-area-inset-right));
-  border-bottom: 3px double var(--rule-ink);
 }
 
 .app-topbar .app-brand {
   align-self: center;
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.app-topbar .app-brand__sub {
-  margin-top: 0;
 }
 
 /* ── Sin conexión ── */
@@ -98,13 +107,12 @@
 .app-offline__chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 0.125rem var(--space-2);
-  border: 1px solid var(--warning);
-  border-radius: var(--radius-xs);
+  gap: 0.375rem;
+  padding: 0.25rem var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--warning-soft);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--warning);
   white-space: nowrap;
 }
@@ -112,10 +120,19 @@
 .app-offline__chip > svg {
   width: 0.875rem;
   height: 0.875rem;
-  stroke-width: 1.8;
+  stroke-width: 2;
 }
 
-/* ── Avisos globales ── */
+/* ── Avisos globales: tarjetas sobre el contenido ── */
+.app-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left))
+    max(var(--space-4), env(safe-area-inset-right));
+}
+
 .app-notices:empty {
   display: none;
 }
@@ -125,9 +142,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--rule);
-  background: var(--paper-sunken);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
   font-size: var(--text-sm);
   animation: app-notice-in var(--dur) var(--ease-out);
 }
@@ -141,19 +159,21 @@
 
 .app-notice--update {
   background: var(--accent-soft);
+  border-color: var(--rule-strong);
 }
 
 .app-notice__icon {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-  stroke-width: 1.6;
+  stroke-width: 2;
   color: var(--ink-muted);
 }
 
 .app-notice__text {
   flex: 1 1 12rem;
   min-width: 0;
+  padding-block: var(--space-2);
 }
 
 .app-notice__actions {
@@ -167,8 +187,23 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--control-h);
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
   font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .app-notice__link:hover {
+    background: var(--paper-sunken);
+  }
+}
+
+.app-notice__link:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
 /* ── Contenido ── */
@@ -181,7 +216,7 @@
   padding: var(--space-5) var(--space-4);
   padding-inline: max(var(--space-4), env(safe-area-inset-left))
     max(var(--space-4), env(safe-area-inset-right));
-  /* Deja libre la barra inferior y el botón «Nuevo». */
+  /* Deja libre la barra inferior flotante y el botón «Nuevo». */
   padding-bottom: calc(var(--bottom-nav-h) + 5rem + env(safe-area-inset-bottom));
 }
 
@@ -189,19 +224,24 @@
   outline: none;
 }
 
-/* ── Barra inferior (móvil) ── */
+/* ── Barra inferior (móvil): píldora flotante ── */
 .app-bottom-nav {
+  --focus: var(--chrome-focus);
+
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: max(var(--space-2), env(safe-area-inset-left))
+    max(var(--space-2), env(safe-area-inset-right));
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
   z-index: var(--z-nav);
   display: flex;
   justify-content: space-between;
-  padding-inline: max(var(--space-1), env(safe-area-inset-left))
-    max(var(--space-1), env(safe-area-inset-right));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--paper);
-  border-top: 1px solid var(--rule-ink);
+  gap: 2px;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 4px;
+  background: var(--chrome-pill);
+  border: 1px solid var(--chrome-rule);
+  border-radius: var(--radius-pill);
 }
 
 .app-bottom-nav__item {
@@ -210,61 +250,82 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.1875rem;
+  gap: 0.125rem;
   flex: 1 1 auto;
   min-width: 2.75rem;
-  height: var(--bottom-nav-h);
+  /* --bottom-nav-h incluye la separación inferior, el relleno y el borde. */
+  height: calc(var(--bottom-nav-h) - var(--space-2) - 10px);
   padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
   font-size: var(--text-2xs);
   font-weight: 500;
   line-height: 1.2;
-  color: var(--ink-muted);
+  color: var(--chrome-ink-muted);
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 
 .app-bottom-nav__item > svg {
-  width: 1.375rem;
-  height: 1.375rem;
-  stroke-width: 1.5;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.75;
 }
 
-/* Activo: tinta plena y una marca de tinta colgada de la regla superior. */
+/* Activo: píldora lima con texto oscuro. */
 .app-bottom-nav__item.active {
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
-.app-bottom-nav__item.active::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  width: 1.75rem;
-  height: 3px;
-  background: var(--ink);
-  transform: translateX(-50%);
+@media (hover: hover) {
+  .app-bottom-nav__item:hover:not(.active) {
+    color: var(--chrome-ink);
+  }
 }
 
 .app-bottom-nav__item:focus-visible {
   outline-offset: -3px;
+  border-radius: var(--radius-pill);
 }
 
-/* ── Botón «Nuevo» (móvil) ── */
+.app-bottom-nav__item.active:focus-visible {
+  outline-color: var(--on-accent);
+}
+
+@media (min-width: 400px) {
+  .app-bottom-nav {
+    inset-inline: max(var(--space-3), env(safe-area-inset-left))
+      max(var(--space-3), env(safe-area-inset-right));
+    padding: 5px;
+  }
+
+  .app-bottom-nav__item {
+    height: calc(var(--bottom-nav-h) - var(--space-2) - 12px);
+    padding: 0 var(--space-2);
+  }
+}
+
+/* ── Botón «Nuevo» (móvil): píldora lima flotante ── */
 .app-fab {
   position: fixed;
   right: max(var(--space-4), env(safe-area-inset-right));
-  bottom: calc(var(--bottom-nav-h) + var(--space-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--bottom-nav-h) + var(--space-3) + env(safe-area-inset-bottom));
   z-index: var(--z-fab);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.375rem;
   height: 3rem;
-  padding: 0 var(--space-4) 0 var(--space-3);
+  padding: 0 var(--space-5) 0 var(--space-4);
   background: var(--accent);
   color: var(--on-accent);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
+  /* Borde del color del fondo: lo separa del contenido que pasa por debajo. */
+  border: 2px solid var(--paper);
+  border-radius: var(--radius-pill);
+  box-sizing: content-box;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -273,6 +334,7 @@
 }
 
 .app-fab:hover {
+  background: var(--accent-hover);
   color: var(--on-accent);
 }
 
@@ -280,10 +342,14 @@
   transform: scale(0.97);
 }
 
+.app-fab:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
 .app-fab > svg {
   width: 1.25rem;
   height: 1.25rem;
-  stroke-width: 2;
+  stroke-width: 2.25;
 }
 
 /* ── Enlaces de navegación (barra lateral y panel «Más») ── */
@@ -293,9 +359,10 @@
   align-items: center;
   gap: var(--space-3);
   min-height: var(--control-h);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
   font-size: var(--text-base);
+  font-weight: 500;
   color: var(--ink-muted);
   text-decoration: none;
   transition:
@@ -307,20 +374,24 @@
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
 }
 
 @media (hover: hover) {
-  .app-nav-link:hover {
+  .app-nav-link:hover:not(.active) {
     background: var(--paper-sunken);
     color: var(--ink);
   }
 }
 
 .app-nav-link.active {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 500;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.app-nav-link:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
 .app-nav-link.active:focus-visible {
@@ -330,16 +401,12 @@
 .app-more-list {
   display: flex;
   flex-direction: column;
-  margin: calc(var(--space-2) * -1) 0;
+  gap: var(--space-1);
 }
 
 .app-nav-link--row {
   min-height: 3.25rem;
   font-size: var(--text-md);
-}
-
-.app-more-list > li + li {
-  border-top: 1px solid var(--rule);
 }
 
 /* ── Barra lateral (escritorio) ── */
@@ -349,27 +416,28 @@
 
 @media (min-width: 900px) {
   .app-sidebar {
+    --focus: var(--chrome-focus);
+
     position: sticky;
     top: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
     flex: none;
     width: var(--sidebar-w);
     height: 100dvh;
-    padding: var(--space-8) var(--space-4) var(--space-5);
-    border-right: 1px solid var(--rule-ink);
+    padding: var(--space-6) var(--space-3) var(--space-4);
+    background: var(--chrome);
+    border-right: 1px solid var(--chrome-rule);
+    color: var(--chrome-ink);
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--chrome-rule) transparent;
   }
 
   .app-sidebar .app-brand {
-    padding: 0 var(--space-3) var(--space-5);
-    align-self: stretch;
-    border-bottom: 3px double var(--rule-ink);
-  }
-
-  .app-sidebar .app-brand__name {
-    font-size: var(--text-xl);
+    margin-inline: var(--space-1);
+    background: var(--chrome-hover);
   }
 
   .app-sidebar__nav {
@@ -387,22 +455,84 @@
 
   .app-sidebar__list--secondary {
     padding-top: var(--space-3);
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--chrome-rule);
+  }
+
+  .app-sidebar .app-nav-link {
+    color: var(--chrome-ink-muted);
+  }
+
+  .app-sidebar .app-nav-link.active {
+    color: var(--on-accent);
   }
 
   .app-sidebar__foot {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-3) 0;
-    border-top: 1px solid var(--rule);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-1) 0;
+    border-top: 1px solid var(--chrome-rule);
+  }
+
+  .app-sidebar__foot > :is(.app-offline, .app-sidebar__privacy) {
+    margin-inline: var(--space-2);
   }
 
   .app-sidebar__privacy {
     font-size: var(--text-xs);
     line-height: 1.45;
-    color: var(--ink-faint);
+    color: var(--chrome-ink-muted);
+  }
+
+  /* Aviso de versión nueva al pie de la barra lateral: tarjeta de cromo. Los
+     tokens de tinta se redirigen al cromo para que los botones de dentro se
+     lean igual en los dos temas (la barra es oscura en ambos). */
+  .app-sidebar .app-notice {
+    --ink: var(--chrome-ink);
+    --ink-muted: var(--chrome-ink-muted);
+    --ink-disabled: var(--chrome-ink-disabled);
+    --paper-sunken: var(--chrome-hover);
+    --rule: var(--chrome-rule);
+
+    align-self: stretch;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--chrome-pill);
+    border-color: var(--chrome-rule);
+    color: var(--chrome-ink);
+    line-height: 1.4;
+  }
+
+  .app-sidebar .app-notice__icon {
+    margin-top: 0.125rem;
+    color: var(--accent);
+  }
+
+  .app-sidebar .app-notice__text {
+    flex: 1 1 0;
+    padding-block: 0;
+    color: var(--chrome-ink-muted);
+  }
+
+  .app-sidebar .app-notice__text strong {
+    display: block;
+    color: var(--chrome-ink);
+  }
+
+  .app-sidebar .app-notice__actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .app-sidebar .app-notice__actions > .ui-button {
+    flex: 1 1 auto;
+    min-height: var(--control-h-sm);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
   }
 
   .app-topbar,
@@ -411,21 +541,46 @@
     display: none;
   }
 
-  .app-notice {
-    padding-inline: var(--space-10);
+  /* Avisos y contenido comparten columna: mismo relleno lateral y mismo ancho
+     máximo, centrados en lo que sobra en pantallas muy anchas. */
+  .app-notices {
+    width: 100%;
+    max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: var(--space-6) var(--page-gutter) 0;
   }
 
+  /* Sin barra inferior ni botón flotante: relleno inferior normal. */
   .app-main {
-    padding: var(--space-10) var(--space-10) var(--space-16);
+    padding: var(--space-8) var(--page-gutter) var(--space-12);
   }
 }
 
-@media (min-width: 1280px) {
-  .app-main {
-    padding-inline: var(--space-12);
+@media (min-width: 900px) and (hover: hover) {
+  .app-sidebar .app-nav-link:hover:not(.active) {
+    background: var(--chrome-hover);
+    color: var(--chrome-ink);
+  }
+}
+
+/* Con ratón las filas de navegación no necesitan el alto táctil de 44px. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .app-sidebar .app-nav-link {
+    min-height: 2.5rem;
+  }
+}
+
+/* Barra lateral estrecha (900–1279): menos relleno para que quepan los rótulos. */
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .app-sidebar {
+    padding-inline: var(--space-2);
   }
 
-  .app-notice {
-    padding-inline: var(--space-12);
+  .app-sidebar .app-nav-link {
+    padding-inline: var(--space-3);
+  }
+
+  .app-sidebar > .ui-button {
+    padding-inline: var(--space-3);
   }
 }

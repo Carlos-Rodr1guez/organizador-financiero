@@ -217,7 +217,7 @@ export function GoalItem({ progress, account, today, onContribute, onEdit, onDel
   const count = progress.contributionsCount;
 
   return (
-    <li className={cx('metas-item', goal.archived && 'metas-item--archived')}>
+    <li className={cx('panel metas-item', goal.archived && 'metas-item--archived')}>
       <div className="metas-item__head">
         <h3 className="metas-item__name">
           <span className="swatch-dot" style={{ '--swatch': goal.color } as CSSProperties} aria-hidden="true" />
@@ -274,7 +274,7 @@ export function GoalItem({ progress, account, today, onContribute, onEdit, onDel
         )}
       </dl>
 
-      <div>
+      <div className="metas-item__toggle">
         <Button
           variant="ghost"
           aria-expanded={expanded}
@@ -287,7 +287,7 @@ export function GoalItem({ progress, account, today, onContribute, onEdit, onDel
           Historial de aportes ({count})
         </Button>
       </div>
-      <div id={historyId} hidden={!expanded}>
+      <div id={historyId} className="metas-history" hidden={!expanded}>
         {expanded &&
           (contributions === undefined || contributions === null ? (
             <LoadingBlock shape="ledger" rows={3} label="Cargando aportes…" />

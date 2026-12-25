@@ -15,7 +15,6 @@
   background: var(--paper-raised);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
   animation: ui-menu-in var(--dur-fast) var(--ease-out);
 }
 
@@ -98,14 +97,25 @@
   color: var(--ink-disabled);
 }
 
+/* El fondo solo no basta (1.1:1 contra el menú): el anillo marca la opción. */
 .ui-menu__item:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
   background: var(--paper-sunken);
 }
 
 @media (hover: hover) {
   .ui-menu__item:hover:not(:disabled) {
     background: var(--paper-sunken);
+  }
+}
+
+/* Con ratón las opciones no necesitan el alto táctil. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .ui-menu__item {
+    min-height: 2.25rem;
+    font-size: var(--text-sm);
   }
 }
 

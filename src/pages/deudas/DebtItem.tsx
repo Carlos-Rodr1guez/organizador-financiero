@@ -27,8 +27,6 @@ import {
   Menu,
   Money,
   ProgressBar,
-  Stat,
-  StatGroup,
   Table,
   cx,
   useFormat,
@@ -206,46 +204,54 @@ function DebtAmortization({ status, today }: Pick<DebtItemProps, 'status' | 'tod
     monthsText.trim() !== '' && months === null ? 'Escribe un número de cuotas entre 1 y 600.' : result.error;
 
   return (
-    <div className="stack">
-      <p className="text-sm muted">
-        Simulación con cuota fija mensual sobre el pendiente actual (
-        <Money amount={outstanding} currency={currency} />) al {formatRatePct(rate, locale)} anual, empezando
-        hoy. Es orientativa: no crea movimientos ni cambia la deuda.
-      </p>
-      <div className="deudas-months">
-        <Field
-          label="Cuotas mensuales"
-          required
-          error={monthsError}
-          hint={
-            suggested !== null
-              ? `Hasta el vencimiento caben ${suggested === 1 ? '1 cuota' : `${suggested} cuotas`}.`
-              : debt.dueDate === undefined
-                ? 'La deuda no tiene vencimiento: indica en cuántas cuotas quieres pagarla.'
-                : 'El vencimiento ya pasó: indica en cuántas cuotas quieres pagarla.'
-          }
-        >
-          <Input
-            value={monthsText}
-            onChange={(event) => {
-              setMonthsText(event.currentTarget.value);
-              setShowAll(false);
-            }}
-            inputMode="numeric"
-            autoComplete="off"
-            numeric
-            maxLength={3}
-          />
-        </Field>
+    <div className="stack deudas-amortization">
+      <div className="stack deudas-amortization__setup">
+        <p className="text-sm muted">
+          Simulación con cuota fija mensual sobre el pendiente actual (
+          <Money amount={outstanding} currency={currency} />) al {formatRatePct(rate, locale)} anual, empezando
+          hoy. Es orientativa: no crea movimientos ni cambia la deuda.
+        </p>
+        <div className="deudas-months">
+          <Field
+            label="Cuotas mensuales"
+            required
+            error={monthsError}
+            hint={
+              suggested !== null
+                ? `Hasta el vencimiento caben ${suggested === 1 ? '1 cuota' : `${suggested} cuotas`}.`
+                : debt.dueDate === undefined
+                  ? 'La deuda no tiene vencimiento: indica en cuántas cuotas quieres pagarla.'
+                  : 'El vencimiento ya pasó: indica en cuántas cuotas quieres pagarla.'
+            }
+          >
+            <Input
+              value={monthsText}
+              onChange={(event) => {
+                setMonthsText(event.currentTarget.value);
+                setShowAll(false);
+              }}
+              inputMode="numeric"
+              autoComplete="off"
+              numeric
+              maxLength={3}
+            />
+          </Field>
+        </div>
+        {schedule && (
+          /* No es un `StatGroup`: va dentro de la tarjeta de la deuda y una
+             tarjeta no contiene otras. */
+          <dl className="deudas-facts deudas-facts--figures" aria-label="Resumen de la simulación">
+            <Fact label="Cuota mensual">{money(schedule.monthlyPayment)}</Fact>
+            <Fact label="Interés total">{money(schedule.totalInterest)}</Fact>
+            <Fact label="Total a pagar">{money(schedule.totalPaid)}</Fact>
+            <Fact label="Última cuota">
+              <span className="num">{formatDate(schedule.payoffDate, locale)}</span>
+            </Fact>
+          </dl>
+        )}
       </div>
       {schedule && (
-        <>
-          <StatGroup label="Resumen de la simulación">
-            <Stat label="Cuota mensual" value={money(schedule.monthlyPayment)} />
-            <Stat label="Interés total" value={money(schedule.totalInterest)} />
-            <Stat label="Total a pagar" value={money(schedule.totalPaid)} />
-            <Stat label="Última cuota" value={<span className="num">{formatDate(schedule.payoffDate, locale)}</span>} />
-          </StatGroup>
+        <div className="stack deudas-amortization__table">
           <Table
             caption={`Tabla de amortización de ${debt.name}`}
             columns={columns}
@@ -254,13 +260,13 @@ function DebtAmortization({ status, today }: Pick<DebtItemProps, 'status' | 'tod
             dense
           />
           {schedule.rows.length > PREVIEW_ROWS && (
-            <div>
+            <div className="deudas-toggles">
               <Button variant="ghost" onClick={() => setShowAll((current) => !current)} aria-expanded={showAll}>
                 {showAll ? `Ver solo las primeras ${PREVIEW_ROWS}` : `Ver las ${schedule.rows.length} cuotas`}
               </Button>
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );
@@ -345,7 +351,14 @@ export function DebtItem({ status, accountById, today, onPay, onEdit, onDelete }
   const paymentsLabel = iOwe ? 'Pagos' : 'Cobros';
 
   return (
-    <li className={cx('deudas-item', debt.closed && 'deudas-item--closed')}>
+    <li
+      className={cx(
+        'panel deudas-item',
+        debt.closed && 'deudas-item--closed',
+        // La tabla de amortización pide la fila entera de la rejilla de escritorio.
+        activePanel === 'amortization' && 'deudas-item--wide',
+      )}
+    >
       <div className="deudas-item__head">
         <div className="deudas-item__title">
           <h3 className="deudas-item__name">
@@ -433,7 +446,7 @@ export function DebtItem({ status, accountById, today, onPay, onEdit, onDelete }
 
       {debt.note !== '' && <p className="text-sm muted">{debt.note}</p>}
 
-      <div className="cluster">
+      <div className="cluster deudas-toggles">
         <Button
           variant="ghost"
           aria-expanded={activePanel === 'payments'}
@@ -465,7 +478,7 @@ export function DebtItem({ status, accountById, today, onPay, onEdit, onDelete }
           </Button>
         )}
       </div>
-      <div id={panelId} hidden={activePanel === 'none'}>
+      <div id={panelId} className="deudas-detail" hidden={activePanel === 'none'}>
         {activePanel === 'payments' && <DebtPayments status={status} accountById={accountById} onPay={onPay} />}
         {activePanel === 'amortization' && (
           <DebtAmortization key={`${outstanding}-${debt.dueDate ?? ''}`} status={status} today={today} />
